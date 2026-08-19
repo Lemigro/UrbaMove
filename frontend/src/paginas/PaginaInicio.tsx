@@ -1,0 +1,90 @@
+import { BookOpen, Route, Target } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { usarCatalogo } from '../contexto/Catalogo'
+import { usarIdentidade } from '../contexto/Identidade'
+
+const PASSOS = [
+  {
+    n: '01',
+    titulo: 'Escolha origem e destino',
+    texto: 'Digite o endereço ou clique no mapa. Você define o trajeto.',
+  },
+  {
+    n: '02',
+    titulo: 'Compare os modos',
+    texto: 'A pé, bike, coletivo e carro no mesmo olhar: tempo, custo, CO₂ e calorias.',
+  },
+  {
+    n: '03',
+    titulo: 'Veja o selo ODS',
+    texto: 'Cada alternativa aponta uma meta da Agenda 2030 — 11.2, 13.3, 3.6 e afins.',
+  },
+]
+
+export function PaginaInicio() {
+  const { ods } = usarCatalogo()
+  const { identidade } = usarIdentidade()
+  const odsPrincipais = ods.filter((item) => item.papel === 'principal')
+  const primeiroNome = identidade?.nome.split(/\s+/)[0]
+
+  return (
+    <div className="page">
+      <section className="hero">
+        <p className="kicker">Mobilidade urbana · Agenda 2030</p>
+        <h1>
+          {primeiroNome ? `${primeiroNome}, escolha o deslocamento.` : 'Escolha o deslocamento.'}{' '}
+          Veja o efeito nos ODS.
+        </h1>
+        <p className="lede">
+          O UrbaMove compara a pé, bicicleta, coletivo e carro em Recife, Olinda e Jaboatão
+          dos Guararapes e mostra o efeito de cada viagem nas metas 11, 13 e 3 da Agenda 2030.
+        </p>
+        <div className="actions">
+          <Link className="btn btn-hero-primario" to="/planejar">
+            <Route size={18} aria-hidden="true" />
+            Planejar uma viagem
+          </Link>
+          <Link className="btn quiet btn-hero-secundario" to="/ods">
+            <BookOpen size={18} aria-hidden="true" />
+            Entender os ODS
+          </Link>
+        </div>
+      </section>
+
+      <section>
+        <h2>ODS no centro do produto</h2>
+        <p className="section-lead">
+          Cada funcionalidade está ligada a uma meta, com indicador e evidência no produto.
+        </p>
+        <div className="grid3">
+          {odsPrincipais.map((item) => (
+            <article key={item.codigo} className="card">
+              <span className={`ods ods${item.codigo}`}>ODS {item.codigo}</span>
+              <h3>{item.nome}</h3>
+              <p>{item.resumo}</p>
+              <Link className="btn quiet" to={`/ods#ods-${item.codigo}`}>
+                <Target size={16} aria-hidden="true" />
+                Abrir metas
+              </Link>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section>
+        <h2>Como funciona</h2>
+        <ol className="steps">
+          {PASSOS.map((passo) => (
+            <li key={passo.n}>
+              <span>{passo.n}</span>
+              <div>
+                <strong>{passo.titulo}</strong>
+                <p>{passo.texto}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+    </div>
+  )
+}

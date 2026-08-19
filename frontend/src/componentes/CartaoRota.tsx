@@ -1,0 +1,82 @@
+import { BookmarkPlus, Cloud, Flame, Ruler, ShieldAlert, Timer, Wallet } from 'lucide-react'
+import { DistintivoOds } from './DistintivoOds'
+import { formatarBrl, formatarKg, formatarMinutos } from '../utilitarios/formatacao'
+import type { RotaComparada } from '../tipos'
+
+type PropriedadesCartao = {
+  rota: RotaComparada
+  selecionado: boolean
+  aoSelecionar: () => void
+  aoSalvar: () => void
+}
+
+export function CartaoRota({ rota, selecionado, aoSelecionar, aoSalvar }: PropriedadesCartao) {
+  return (
+    <article className={selecionado ? 'card route selected' : 'card route'}>
+      <button type="button" className="card-hit" onClick={aoSelecionar} aria-pressed={selecionado}>
+        <header className="card-top">
+          <h3>{rota.rotulo}</h3>
+          <strong className="metric-inline">
+            <Timer size={16} aria-hidden="true" />
+            {formatarMinutos(rota.minutos)}
+          </strong>
+        </header>
+        {rota.fonte === 'google' ? <p className="fonte-rota">Google Routes</p> : null}
+        {rota.riscoViario?.inviavel ? (
+          <p className="alerta-risco">
+            <ShieldAlert size={16} aria-hidden="true" />
+            Pouco recomendável neste trecho (histórico de sinistros)
+          </p>
+        ) : rota.riscoViario?.nivel === 'alto' ? (
+          <p className="alerta-risco suave">
+            <ShieldAlert size={16} aria-hidden="true" />
+            Corredor com volume elevado de sinistros
+          </p>
+        ) : null}
+        <dl className="metrics">
+          <div>
+            <dt>
+              <Cloud size={14} aria-hidden="true" /> CO₂
+            </dt>
+            <dd>{formatarKg(rota.co2g / 1000)}</dd>
+          </div>
+          <div>
+            <dt>
+              <Wallet size={14} aria-hidden="true" /> Custo
+            </dt>
+            <dd>{formatarBrl(rota.custoBrl)}</dd>
+          </div>
+          <div>
+            <dt>
+              <Ruler size={14} aria-hidden="true" /> Distância
+            </dt>
+            <dd>{rota.km.toString().replace('.', ',')} km</dd>
+          </div>
+          <div>
+            <dt>
+              <Flame size={14} aria-hidden="true" /> Calorias
+            </dt>
+            <dd>{rota.calorias} kcal</dd>
+          </div>
+        </dl>
+        <div className="stamps">
+          {rota.selos.map((selo) => (
+            <DistintivoOds key={`${rota.modal}-${selo.codigo}-${selo.meta}`} selo={selo} />
+          ))}
+          {rota.acessivel ? <span className="ods ods10">rota acessível</span> : null}
+        </div>
+      </button>
+      {rota.notas.length > 0 ? (
+        <ul className="notes">
+          {rota.notas.map((nota) => (
+            <li key={nota}>{nota}</li>
+          ))}
+        </ul>
+      ) : null}
+      <button type="button" className="ghost" onClick={aoSalvar}>
+        <BookmarkPlus size={16} aria-hidden="true" />
+        Salvar esta viagem na semana
+      </button>
+    </article>
+  )
+}
