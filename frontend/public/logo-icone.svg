@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 260" fill="none" role="img" aria-hidden="true">
+  <defs>
+    <linearGradient id="um-pin" x1="40" y1="20" x2="200" y2="210" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9ad63f"/>
+      <stop offset="55%" stop-color="#4caf37"/>
+      <stop offset="100%" stop-color="#2f8a2c"/>
+    </linearGradient>
+    <linearGradient id="um-folha" x1="108" y1="52" x2="172" y2="124" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8fd43f"/>
+      <stop offset="100%" stop-color="#3d9e3a"/>
+    </linearGradient>
+  </defs>
+
+  <ellipse cx="120" cy="242" rx="52" ry="9" fill="#d8ecc9"/>
+
+  <path
+    d="M120 36c-38 0-68 30-68 68 0 24 12 46 32 66 10 10 22 22 36 40 14-18 26-30 36-40 20-20 32-42 32-66 0-38-30-68-68-68z"
+    fill="#f7fbf4"
+  />
+
+  <path
+    d="M120 28c-44 0-78 33-78 76 0 30 14 54 36 76 12 12 26 26 42 48 16-22 30-36 42-48 22-22 36-46 36-76 0-43-34-76-78-76z"
+    stroke="url(#um-pin)"
+    stroke-width="20"
+    stroke-linejoin="round"
+    fill="none"
+  />
+
+  <path
+    d="M112 236
+       C114 198 120 164 138 132
+       C150 112 168 96 196 84"
+    stroke="#123a63"
+    stroke-width="26"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    fill="none"
+  />
+  <path
+    d="M114 228
+       C116 194 122 162 138 134
+       C149 116 166 100 190 90"
+    stroke="#d9e6f0"
+    stroke-width="3"
+    stroke-linecap="round"
+    stroke-dasharray="8 11"
+    fill="none"
+  />
+
+  <path
+    d="M122 128
+       C128 88 152 58 186 48
+       C180 86 158 114 128 134
+       C124 136 120 134 122 128z"
+    fill="url(#um-folha)"
+  />
+  <path
+    d="M132 118 C146 96 164 76 182 62"
+    stroke="#1f6b2a"
+    stroke-width="2.6"
+    stroke-linecap="round"
+    fill="none"
+  />
+</svg>

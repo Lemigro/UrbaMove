@@ -1,5 +1,4 @@
 import { FormEvent, useState } from 'react'
-import { MapPinned } from 'lucide-react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { usarIdentidade } from '../contexto/Identidade'
 import { alertaErro } from '../servicos/alertas'
@@ -47,8 +46,17 @@ export function PaginaEntrada() {
       <main className="main entrada-main">
         <form className="card entrada-card" onSubmit={enviar}>
           <h1 className="entrada-marca">
-            <MapPinned size={28} aria-hidden="true" />
-            URBAMOVE
+            <img
+              className="entrada-logo-icone"
+              src="/logo-icone.svg"
+              alt=""
+              width={240}
+              height={260}
+            />
+            <span className="entrada-logo-nome" aria-label="UrbaMove">
+              Urba<span className="brand-move">Move</span>
+            </span>
+            <span className="entrada-logo-tag">Mobilidade urbana sustentável</span>
           </h1>
           <label>
             Nome

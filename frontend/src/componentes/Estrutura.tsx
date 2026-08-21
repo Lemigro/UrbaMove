@@ -1,8 +1,19 @@
-import { BarChart3, House, Info, LogOut, Map, MapPinned, Menu, Route, Target, X } from 'lucide-react'
+import { BarChart3, House, Info, LogOut, Map, Menu, Route, Target, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { ProvedorCatalogo } from '../contexto/Catalogo'
 import { usarIdentidade } from '../contexto/Identidade'
+
+function Marca({ classe = '' }: { classe?: string }) {
+  return (
+    <NavLink to="/" className={classe ? `brand ${classe}` : 'brand'}>
+      <img className="brand-logo" src="/logo-icone.svg" alt="" width={28} height={30} />
+      <span>
+        Urba<span className="brand-move">Move</span>
+      </span>
+    </NavLink>
+  )
+}
 
 const LINKS_NAV = [
   { para: '/', rotulo: 'Início', Icone: House },
@@ -66,10 +77,7 @@ export function Estrutura() {
       />
       <aside className="sidebar" id="menu-lateral">
         <div className="sidebar-topo">
-          <NavLink to="/" className="brand">
-            <MapPinned size={22} aria-hidden="true" />
-            UrbaMove
-          </NavLink>
+          <Marca />
           <button
             type="button"
             className="menu-botao"
@@ -121,10 +129,7 @@ export function Estrutura() {
             <Menu size={22} aria-hidden="true" />
             <span className="sr-only">Abrir menu</span>
           </button>
-          <NavLink to="/" className="brand top-marca">
-            <MapPinned size={20} aria-hidden="true" />
-            UrbaMove
-          </NavLink>
+          <Marca classe="top-marca" />
         </header>
         <main id="conteudo" className="main">
           <ProvedorCatalogo>
