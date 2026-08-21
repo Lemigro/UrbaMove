@@ -1,0 +1,7 @@
+.env
+dados-locais
+target
+.git
+docs
+scripts
+*.md

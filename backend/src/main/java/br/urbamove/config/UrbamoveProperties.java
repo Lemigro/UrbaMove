@@ -10,6 +10,7 @@ public class UrbamoveProperties {
   private String databaseUrl = "";
   private String databaseUser = "";
   private String databasePassword = "";
+  private String corsOrigins = "http://localhost:5173,http://127.0.0.1:5173";
 
   public String getGoogleApiKey() {
     return googleApiKey;
@@ -49,6 +50,24 @@ public class UrbamoveProperties {
 
   public void setDatabasePassword(String databasePassword) {
     this.databasePassword = databasePassword == null ? "" : databasePassword;
+  }
+
+  public String getCorsOrigins() {
+    return corsOrigins == null ? "" : corsOrigins.trim();
+  }
+
+  public void setCorsOrigins(String corsOrigins) {
+    this.corsOrigins = corsOrigins == null ? "" : corsOrigins.trim();
+  }
+
+  public String[] origensCors() {
+    if (getCorsOrigins().isBlank()) {
+      return new String[] {"http://localhost:5173", "http://127.0.0.1:5173"};
+    }
+    return java.util.Arrays.stream(getCorsOrigins().split(","))
+        .map(String::trim)
+        .filter(s -> !s.isEmpty())
+        .toArray(String[]::new);
   }
 
   public boolean googleHabilitado() {
