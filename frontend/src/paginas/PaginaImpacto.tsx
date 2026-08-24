@@ -4,14 +4,8 @@ import { Link } from 'react-router-dom'
 import { alertaErro, alertaSucesso } from '../servicos/alertas'
 import { atualizarMetaSemanal, editarViagem, obterImpacto, removerViagem } from '../servicos/api'
 import type { RespostaImpacto, ViagemSalva } from '../tipos'
+import { ROTULO_MODAL } from '../tipos'
 import { formatarKg } from '../utilitarios/formatacao'
-
-const ROTULO_MODAL = {
-  pe: 'A pé',
-  bicicleta: 'Bicicleta',
-  coletivo: 'Coletivo',
-  carro: 'Carro',
-} as const
 
 export function PaginaImpacto() {
   const [impacto, definirImpacto] = useState<RespostaImpacto | null>(null)

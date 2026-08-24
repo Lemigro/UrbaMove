@@ -1,19 +1,22 @@
 import { useEffect, useState } from 'react'
-import { Eraser, MapPin } from 'lucide-react'
+import { CloudSun, Eraser, MapPin } from 'lucide-react'
 import { CampoLugar } from '../componentes/CampoLugar'
 import { CartaoRota } from '../componentes/CartaoRota'
 import { MapaCidade } from '../componentes/MapaCidade'
 import { alertaErro, alertaSucesso, alertaAviso } from '../servicos/alertas'
-import { identificarPonto, obterRotas, registrarViagem } from '../servicos/api'
-import type { Coordenada, Lugar, Modal, RotaComparada } from '../tipos'
+import { identificarPonto, obterClimaAtual, obterRotas, registrarViagem } from '../servicos/api'
+import type { Clima, Coordenada, HorarioDia, Lugar, Modal, PreferenciaRota, RotaComparada } from '../tipos'
 
 export function PaginaPlanejar() {
   const [origem, definirOrigem] = useState<Lugar | null>(null)
   const [destino, definirDestino] = useState<Lugar | null>(null)
   const [alvoClique, definirAlvoClique] = useState<'origem' | 'destino'>('origem')
-  const [sustentavelPrimeiro, definirSustentavelPrimeiro] = useState(true)
+  const [horario, definirHorario] = useState<HorarioDia>('manha')
+  const [clima, definirClima] = useState<Clima>('seco')
+  const [preferencia, definirPreferencia] = useState<PreferenciaRota>('sustentavel')
   const [modalAtivo, definirModalAtivo] = useState<Modal | null>(null)
   const [rotas, definirRotas] = useState<RotaComparada[]>([])
+  const [carregandoClima, definirCarregandoClima] = useState(false)
 
   const trechoInvalido = Boolean(
     origem && destino && origem.lat === destino.lat && origem.lng === destino.lng,
@@ -31,7 +34,7 @@ export function PaginaPlanejar() {
       return
     }
     let ativo = true
-    obterRotas(origem, destino, sustentavelPrimeiro)
+    obterRotas(origem, destino, { horario, clima, preferencia })
       .then((resposta) => {
         if (ativo) definirRotas(resposta.rotas)
       })
@@ -41,7 +44,7 @@ export function PaginaPlanejar() {
     return () => {
       ativo = false
     }
-  }, [origem, destino, sustentavelPrimeiro])
+  }, [origem, destino, horario, clima, preferencia])
 
   async function marcarNoMapa(coordenada: Coordenada) {
     try {
@@ -73,14 +76,35 @@ export function PaginaPlanejar() {
     }
   }
 
+  async function aplicarClimaAtual() {
+    definirCarregandoClima(true)
+    try {
+      const ponto = origem ?? destino
+      const resposta = await obterClimaAtual(ponto?.lat, ponto?.lng)
+      definirClima(resposta.clima)
+      void alertaSucesso(
+        'Clima atualizado',
+        `${resposta.descricao} · ${resposta.temperaturaC.toFixed(0)} °C → ${resposta.clima}`,
+      )
+    } catch (falha) {
+      void alertaErro(
+        'Não foi possível ler o clima',
+        falha instanceof Error ? falha.message : 'Tente de novo em instantes.',
+      )
+    } finally {
+      definirCarregandoClima(false)
+    }
+  }
+
   return (
     <div className="page split">
       <section>
         <p className="kicker">Planejar viagem</p>
         <h1>Compare os modos no mesmo trajeto</h1>
         <p className="lede">
-          Informe origem e destino em Recife, Olinda ou Jaboatão dos Guararapes. Em Recife, a
-          pé e a bicicleta perdem prioridade em bairros com histórico elevado de sinistros.
+          Informe origem e destino em Recife, Olinda ou Jaboatão dos Guararapes. Horário e clima
+          ajustam o tempo; a preferência aplica pesos em tempo, custo, CO₂ e risco para ordenar
+          as opções (a pé, bike, ônibus, BRT, metrô, app e carro).
         </p>
         <form className="plan-form" onSubmit={(evento) => evento.preventDefault()}>
           <CampoLugar
@@ -97,6 +121,50 @@ export function PaginaPlanejar() {
             aoFocar={() => definirAlvoClique('destino')}
             aoEscolher={definirDestino}
           />
+          <div className="plan-vars">
+            <label>
+              Horário
+              <select
+                value={horario}
+                onChange={(evento) => definirHorario(evento.target.value as HorarioDia)}
+              >
+                <option value="manha">Manhã</option>
+                <option value="tarde">Tarde</option>
+                <option value="noite">Noite</option>
+              </select>
+            </label>
+            <label>
+              Clima
+              <select
+                value={clima}
+                onChange={(evento) => definirClima(evento.target.value as Clima)}
+              >
+                <option value="seco">Seco</option>
+                <option value="chuva">Chuva</option>
+                <option value="calor">Calor</option>
+              </select>
+            </label>
+            <label>
+              Preferência
+              <select
+                value={preferencia}
+                onChange={(evento) => definirPreferencia(evento.target.value as PreferenciaRota)}
+              >
+                <option value="sustentavel">Mais sustentável</option>
+                <option value="rapido">Mais rápido</option>
+                <option value="barato">Mais barato</option>
+              </select>
+            </label>
+          </div>
+          <button
+            type="button"
+            className="btn quiet"
+            disabled={carregandoClima}
+            onClick={() => void aplicarClimaAtual()}
+          >
+            <CloudSun size={16} aria-hidden="true" />
+            {carregandoClima ? 'Lendo clima…' : 'Usar clima atual'}
+          </button>
           <button
             type="button"
             className="btn quiet"
@@ -115,14 +183,6 @@ export function PaginaPlanejar() {
             <MapPin size={16} aria-hidden="true" />
             Clique no mapa para marcar a {alvoClique}.
           </p>
-          <label className="check">
-            <input
-              type="checkbox"
-              checked={sustentavelPrimeiro}
-              onChange={(evento) => definirSustentavelPrimeiro(evento.target.checked)}
-            />
-            Mais sustentável primeiro (menor CO₂)
-          </label>
         </form>
         <div className="cards">
           {rotas.map((rota) => (

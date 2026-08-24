@@ -13,6 +13,7 @@ import br.urbamove.model.ConteudoOds;
 import br.urbamove.model.CustoModal;
 import br.urbamove.model.Fatores;
 import br.urbamove.model.MetaOds;
+import br.urbamove.model.PesosCriterio;
 
 @Service
 public class CatalogoService {
@@ -26,22 +27,63 @@ public class CatalogoService {
   );
 
   private static final Map<String, Double> CO2_G_POR_KM = mapa(
-      0.0, 0.0, 89.0, 171.0
+      0.0, 0.0, 89.0, 70.0, 45.0, 171.0, 171.0
   );
   private static final Map<String, Double> KCAL_POR_KM = mapa(
-      55.0, 32.0, 8.0, 0.0
+      55.0, 32.0, 8.0, 6.0, 5.0, 0.0, 0.0
   );
   private static final Map<String, Double> VELOCIDADE_KMH = mapa(
-      4.6, 14.0, 18.0, 22.0
+      4.6, 14.0, 16.0, 22.0, 28.0, 20.0, 22.0
   );
   private static final Map<String, Double> FATOR_REDE = mapa(
-      1.28, 1.18, 1.36, 1.22
+      1.28, 1.18, 1.40, 1.30, 1.22, 1.24, 1.22
   );
-  private static final Map<String, CustoModal> CUSTO_BRL = Map.of(
-      "pe", new CustoModal(0, 0),
-      "bicicleta", new CustoModal(0, 0),
-      "coletivo", new CustoModal(5, 0),
-      "carro", new CustoModal(8, 0.85)
+  private static final Map<String, CustoModal> CUSTO_BRL;
+  static {
+    Map<String, CustoModal> custos = new LinkedHashMap<>();
+    custos.put("pe", new CustoModal(0, 0));
+    custos.put("bicicleta", new CustoModal(0, 0));
+    custos.put("coletivo", new CustoModal(5, 0));
+    custos.put("brt", new CustoModal(5, 0));
+    custos.put("metro", new CustoModal(5, 0));
+    custos.put("aplicativo", new CustoModal(7.5, 1.6));
+    custos.put("carro", new CustoModal(8, 0.85));
+    CUSTO_BRL = Map.copyOf(custos);
+  }
+
+  private static final Map<String, PesosCriterio> PESOS_PREFERENCIA;
+  static {
+    Map<String, PesosCriterio> pesos = new LinkedHashMap<>();
+    // Preferência sustentável: prioriza CO2 e risco
+    pesos.put("sustentavel", new PesosCriterio(0.15, 0.15, 0.45, 0.25));
+    // Preferência rápido: prioriza tempo
+    pesos.put("rapido", new PesosCriterio(0.55, 0.15, 0.15, 0.15));
+    // Preferência barato: prioriza custo
+    pesos.put("barato", new PesosCriterio(0.15, 0.55, 0.15, 0.15));
+    PESOS_PREFERENCIA = Map.copyOf(pesos);
+  }
+
+  /** Multiplicadores de tempo por horário (motor = carro/app). */
+  private static final Map<String, Double> FATOR_HORARIO_MOTOR = Map.of(
+      "manha", 1.15,
+      "tarde", 1.45,
+      "noite", 1.10
+  );
+  /** Multiplicadores de tempo por horário (ônibus/BRT; metrô usa valor mais brando). */
+  private static final Map<String, Double> FATOR_HORARIO_TRANSITO = Map.of(
+      "manha", 1.10,
+      "tarde", 1.25,
+      "noite", 1.35
+  );
+  private static final Map<String, Double> FATOR_CLIMA_ATIVO = Map.of(
+      "seco", 1.0,
+      "chuva", 1.45,
+      "calor", 1.28
+  );
+  private static final Map<String, Double> FATOR_CLIMA_MOTOR = Map.of(
+      "seco", 1.0,
+      "chuva", 1.15,
+      "calor", 1.05
   );
 
   private final UrbamoveProperties propriedades;
@@ -57,7 +99,25 @@ public class CatalogoService {
   }
 
   public Fatores fatores() {
-    return new Fatores(CO2_G_POR_KM, KCAL_POR_KM, VELOCIDADE_KMH, CUSTO_BRL, FATOR_REDE);
+    return new Fatores(
+        CO2_G_POR_KM,
+        KCAL_POR_KM,
+        VELOCIDADE_KMH,
+        CUSTO_BRL,
+        FATOR_REDE,
+        PESOS_PREFERENCIA,
+        FATOR_HORARIO_MOTOR,
+        FATOR_HORARIO_TRANSITO,
+        FATOR_CLIMA_ATIVO,
+        FATOR_CLIMA_MOTOR
+    );
+  }
+
+  public PesosCriterio pesosDaPreferencia(String preferencia) {
+    return PESOS_PREFERENCIA.getOrDefault(
+        preferencia == null ? "sustentavel" : preferencia,
+        PESOS_PREFERENCIA.get("sustentavel")
+    );
   }
 
   public double co2PorKm(String modal) {
@@ -80,11 +140,22 @@ public class CatalogoService {
     return CUSTO_BRL.getOrDefault(modal, new CustoModal(0, 0));
   }
 
-  private static Map<String, Double> mapa(double pe, double bicicleta, double coletivo, double carro) {
+  private static Map<String, Double> mapa(
+      double pe,
+      double bicicleta,
+      double coletivo,
+      double brt,
+      double metro,
+      double aplicativo,
+      double carro
+  ) {
     Map<String, Double> valores = new LinkedHashMap<>();
     valores.put("pe", pe);
     valores.put("bicicleta", bicicleta);
     valores.put("coletivo", coletivo);
+    valores.put("brt", brt);
+    valores.put("metro", metro);
+    valores.put("aplicativo", aplicativo);
     valores.put("carro", carro);
     return Map.copyOf(valores);
   }

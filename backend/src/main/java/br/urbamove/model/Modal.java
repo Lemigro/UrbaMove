@@ -6,7 +6,10 @@ import com.fasterxml.jackson.annotation.JsonValue;
 public enum Modal {
   PE("pe", "A pé", "WALK"),
   BICICLETA("bicicleta", "Bicicleta", "BICYCLE"),
-  COLETIVO("coletivo", "Coletivo", "TRANSIT"),
+  COLETIVO("coletivo", "Ônibus", "TRANSIT"),
+  BRT("brt", "BRT", "TRANSIT"),
+  METRO("metro", "Metrô / VLT", "TRANSIT"),
+  APLICATIVO("aplicativo", "App (carro)", "DRIVE"),
   CARRO("carro", "Carro", "DRIVE");
 
   private final String codigo;
@@ -30,6 +33,18 @@ public enum Modal {
 
   public String getModoGoogle() {
     return modoGoogle;
+  }
+
+  public boolean ehAtivo() {
+    return this == PE || this == BICICLETA;
+  }
+
+  public boolean ehTransitoPublico() {
+    return this == COLETIVO || this == BRT || this == METRO;
+  }
+
+  public boolean ehMotor() {
+    return this == CARRO || this == APLICATIVO;
   }
 
   @JsonCreator

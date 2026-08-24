@@ -10,6 +10,7 @@ import br.urbamove.config.UrbamoveProperties;
 import br.urbamove.model.CustoModal;
 import br.urbamove.model.Lugar;
 import br.urbamove.model.Modal;
+import br.urbamove.model.PesosCriterio;
 import br.urbamove.model.RiscoViario;
 import br.urbamove.model.RotaComparada;
 import br.urbamove.model.SeloOds;
@@ -35,45 +36,116 @@ public class ComparadorService {
     this.riscoViario = riscoViario;
   }
 
-  public List<RotaComparada> comparar(Lugar origem, Lugar destino) {
+  public List<RotaComparada> comparar(Lugar origem, Lugar destino, String horario, String clima) {
+    Contexto contexto = new Contexto(horario, clima);
     List<RotaComparada> rotas = new ArrayList<>();
     for (Modal modal : Modal.values()) {
-      rotas.add(rotaDoModal(modal, origem, destino));
+      rotas.add(rotaDoModal(modal, origem, destino, contexto));
     }
     return rotas;
   }
 
-  public List<RotaComparada> ordenarPorSustentabilidade(List<RotaComparada> rotas) {
+  /**
+   * Ordenação multiobjetivo: score = Σ (peso_i × critério_i normalizado).
+   * Menor score = melhor. Os pesos vêm da preferência do usuário.
+   */
+  public List<RotaComparada> ordenar(List<RotaComparada> rotas, String preferencia, String clima) {
+    if (rotas == null || rotas.isEmpty()) {
+      return List.of();
+    }
+    PesosCriterio pesos = catalogo.pesosDaPreferencia(preferencia);
+    double maxMin = Math.max(1, rotas.stream().mapToInt(RotaComparada::minutos).max().orElse(1));
+    double maxCusto = Math.max(0.01, rotas.stream().mapToDouble(RotaComparada::custoBrl).max().orElse(0.01));
+    double maxCo2 = Math.max(1, rotas.stream().mapToInt(RotaComparada::co2g).max().orElse(1));
+
     return rotas.stream()
-        .sorted(
-            Comparator.comparingInt((RotaComparada rota) ->
-                    rota.riscoViario() == null ? 0 : rota.riscoViario().pesoOrdenacao())
-                .thenComparingInt(RotaComparada::co2g)
-                .thenComparingInt(RotaComparada::minutos)
-        )
+        .map(rota -> comPontuacao(rota, pesos, maxMin, maxCusto, maxCo2, clima))
+        .sorted(Comparator.comparingDouble(RotaComparada::pontuacao).thenComparingInt(RotaComparada::minutos))
         .toList();
   }
 
-  private RotaComparada rotaDoModal(Modal modal, Lugar origem, Lugar destino) {
+  private RotaComparada comPontuacao(
+      RotaComparada rota,
+      PesosCriterio pesos,
+      double maxMin,
+      double maxCusto,
+      double maxCo2,
+      String clima
+  ) {
+    double nTempo = rota.minutos() / maxMin;
+    double nCusto = rota.custoBrl() / maxCusto;
+    double nCo2 = rota.co2g() / maxCo2;
+    int riscoBase = rota.riscoViario() == null ? 0 : rota.riscoViario().pesoOrdenacao();
+    double nRisco = (riscoBase + pesoClimaAtivo(rota.modal(), clima)) / 5.0;
+    double score = pesos.tempo() * nTempo
+        + pesos.custo() * nCusto
+        + pesos.co2() * nCo2
+        + pesos.risco() * nRisco;
+    score = Math.round(score * 1000.0) / 1000.0;
+
+    List<String> notas = new ArrayList<>(rota.notas());
+    notas.add(0, String.format(
+        "Score multiobjetivo %.3f (pesos tempo=%.2f custo=%.2f CO₂=%.2f risco=%.2f).",
+        score, pesos.tempo(), pesos.custo(), pesos.co2(), pesos.risco()
+    ));
+
+    return new RotaComparada(
+        rota.modal(),
+        rota.rotulo(),
+        rota.km(),
+        rota.minutos(),
+        rota.custoBrl(),
+        rota.co2g(),
+        rota.calorias(),
+        rota.trajeto(),
+        rota.selos(),
+        List.copyOf(notas),
+        rota.acessivel(),
+        rota.fonte(),
+        rota.riscoViario(),
+        score
+    );
+  }
+
+  private static int pesoClimaAtivo(String modal, String clima) {
+    if (!"pe".equals(modal) && !"bicicleta".equals(modal)) {
+      return 0;
+    }
+    if ("chuva".equals(clima)) {
+      return 2;
+    }
+    if ("calor".equals(clima)) {
+      return 1;
+    }
+    return 0;
+  }
+
+  private RotaComparada rotaDoModal(Modal modal, Lugar origem, Lugar destino, Contexto contexto) {
     if (!propriedades.googleHabilitado()) {
-      return rotaSimulada(modal, origem, destino);
+      return rotaSimulada(modal, origem, destino, contexto);
     }
     TrechoGoogle google = googleRotas.pedir(modal, origem, destino);
     if (google == null || google.trajeto() == null || google.trajeto().size() < 2) {
-      return rotaSimulada(modal, origem, destino);
+      return rotaSimulada(modal, origem, destino, contexto);
     }
-    return montarRota(modal, origem, destino, google.km(), google.minutos(), google.trajeto(), "google");
+    int minutos = aplicarMultiplicadores(modal, google.minutos(), contexto);
+    return montarRota(modal, origem, destino, google.km(), minutos, google.trajeto(), "google", contexto);
   }
 
-  private RotaComparada rotaSimulada(Modal modal, Lugar origem, Lugar destino) {
+  private RotaComparada rotaSimulada(Modal modal, Lugar origem, Lugar destino, Contexto contexto) {
     double[] de = {origem.lat(), origem.lng()};
     double[] para = {destino.lat(), destino.lng()};
     double linhaReta = Geografia.distanciaHaversineKm(de, para);
     double km = Geografia.arredondar1(linhaReta * catalogo.fatorRede(modal.getCodigo()));
-    List<double[]> trajeto = modal == Modal.COLETIVO
-        ? Geografia.trajetoViaHub(de, CatalogoService.CIDADE.hubColetivo(), para, 0.004)
-        : Geografia.trajetoCurvo(de, para, curvaturaDoModal(modal));
-    return montarRota(modal, origem, destino, km, minutosEstimados(modal, km), trajeto, "simulacao");
+    List<double[]> trajeto;
+    if (modal.ehTransitoPublico()) {
+      double curva = modal == Modal.METRO ? 0.002 : modal == Modal.BRT ? 0.003 : 0.004;
+      trajeto = Geografia.trajetoViaHub(de, CatalogoService.CIDADE.hubColetivo(), para, curva);
+    } else {
+      trajeto = Geografia.trajetoCurvo(de, para, curvaturaDoModal(modal));
+    }
+    int minutos = aplicarMultiplicadores(modal, minutosEstimados(modal, km), contexto);
+    return montarRota(modal, origem, destino, km, minutos, trajeto, "simulacao", contexto);
   }
 
   private RotaComparada montarRota(
@@ -83,13 +155,18 @@ public class ComparadorService {
       double km,
       int minutos,
       List<double[]> trajeto,
-      String fonte
+      String fonte,
+      Contexto contexto
   ) {
     RiscoViario risco = riscoViario.avaliar(modal, origem, destino);
-    List<String> notas = new ArrayList<>(notasDoModal(modal, origem, destino, km, fonte));
+    List<String> notas = new ArrayList<>(notasDoModal(modal, origem, destino, km, fonte, contexto));
     if (risco.resumo() != null && !risco.resumo().isBlank()) {
       notas.add(0, risco.resumo());
     }
+    boolean acessivel = modal == Modal.METRO
+        || (modal.ehTransitoPublico()
+            && Boolean.TRUE.equals(origem.metro())
+            && Boolean.TRUE.equals(destino.metro()));
     return new RotaComparada(
         modal.getCodigo(),
         modal.getRotulo(),
@@ -101,15 +178,66 @@ public class ComparadorService {
         trajeto,
         selosDoModal(modal, origem, destino, km, risco.inviavel()),
         notas,
-        modal == Modal.COLETIVO && Boolean.TRUE.equals(origem.metro()) && Boolean.TRUE.equals(destino.metro()),
+        acessivel,
         fonte,
-        risco
+        risco,
+        null
     );
   }
 
   private int minutosEstimados(Modal modal, double km) {
-    int espera = modal == Modal.COLETIVO ? 8 : modal == Modal.CARRO ? 4 : 0;
+    int espera = switch (modal) {
+      case COLETIVO -> 8;
+      case BRT -> 6;
+      case METRO -> 5;
+      case CARRO, APLICATIVO -> 4;
+      default -> 0;
+    };
     return Math.max(4, (int) Math.round((km / catalogo.velocidadeKmh(modal.getCodigo())) * 60 + espera));
+  }
+
+  private int aplicarMultiplicadores(Modal modal, int minutosBase, Contexto contexto) {
+    double fator = fatorHorario(modal, contexto.horario()) * fatorClima(modal, contexto.clima());
+    return Math.max(4, (int) Math.round(minutosBase * fator));
+  }
+
+  private double fatorHorario(Modal modal, String horario) {
+    var fatores = catalogo.fatores();
+    if (modal.ehMotor()) {
+      return fatores.fatorHorarioMotor().getOrDefault(horario, 1.0);
+    }
+    if (modal == Modal.METRO) {
+      return switch (horario) {
+        case "tarde" -> 1.10;
+        case "noite" -> 1.15;
+        default -> 1.05;
+      };
+    }
+    if (modal.ehTransitoPublico()) {
+      return fatores.fatorHorarioTransito().getOrDefault(horario, 1.0);
+    }
+    if (modal.ehAtivo() && "noite".equals(horario)) {
+      return 1.05;
+    }
+    return 1.0;
+  }
+
+  private double fatorClima(Modal modal, String clima) {
+    var fatores = catalogo.fatores();
+    if (modal.ehAtivo()) {
+      double base = fatores.fatorClimaAtivo().getOrDefault(clima, 1.0);
+      if ("chuva".equals(clima) && modal == Modal.BICICLETA) {
+        return Math.max(base, 1.5);
+      }
+      if ("chuva".equals(clima) && modal == Modal.PE) {
+        return Math.max(base, 1.4);
+      }
+      return base;
+    }
+    if (modal.ehTransitoPublico() && "chuva".equals(clima)) {
+      return 1.1;
+    }
+    return fatores.fatorClimaMotor().getOrDefault(clima, 1.0);
   }
 
   private double custoDoModal(Modal modal, double km) {
@@ -124,7 +252,7 @@ public class ComparadorService {
       double km,
       boolean inviavel
   ) {
-    if (modal == Modal.PE || modal == Modal.BICICLETA) {
+    if (modal.ehAtivo()) {
       List<SeloOds> lista = new ArrayList<>(List.of(
           new SeloOds("11", "11.2"),
           new SeloOds("13", "13.3"),
@@ -135,14 +263,17 @@ public class ComparadorService {
       }
       return lista;
     }
-    if (modal == Modal.COLETIVO) {
+    if (modal.ehTransitoPublico()) {
       List<SeloOds> lista = new ArrayList<>(List.of(
           new SeloOds("11", "11.2"),
           new SeloOds("13", "13.3"),
           new SeloOds("7", "7.2")
       ));
-      if (Boolean.TRUE.equals(origem.metro()) && Boolean.TRUE.equals(destino.metro())) {
+      if (modal == Modal.METRO || (Boolean.TRUE.equals(origem.metro()) && Boolean.TRUE.equals(destino.metro()))) {
         lista.add(new SeloOds("10", "10.2"));
+      }
+      if (modal == Modal.BRT) {
+        lista.add(new SeloOds("9", "9.1"));
       }
       return lista;
     }
@@ -157,31 +288,58 @@ public class ComparadorService {
       Lugar origem,
       Lugar destino,
       double km,
-      String fonte
+      String fonte,
+      Contexto contexto
   ) {
     List<String> lista = new ArrayList<>();
     if ("google".equals(fonte)) {
       lista.add("Distância, tempo e traçado vêm da Routes API do Google.");
     }
+    lista.add(notaHorario(contexto.horario()));
+    if ("chuva".equals(contexto.clima())) {
+      lista.add("Clima com chuva: tempo ajustado; a pé e bicicleta perdem atratividade.");
+    }
+    if ("calor".equals(contexto.clima())) {
+      lista.add("Calor elevado: deslocamento ativo fica um pouco mais lento e exigente.");
+    }
     if (modal == Modal.PE && km > 5) {
-      lista.add("Distância longa a pé: compare com bike ou coletivo.");
+      lista.add("Distância longa a pé: compare com bike ou transporte público.");
     }
     if (modal == Modal.BICICLETA && Boolean.FALSE.equals(origem.ciclovia()) && Boolean.FALSE.equals(destino.ciclovia())) {
       lista.add("Trecho com pouca ciclovia mapeada no entorno.");
     }
     if (modal == Modal.COLETIVO) {
-      lista.add("Parte do trecho pode usar o metrô/VLT da Região Metropolitana, elétrico (ODS 7.2).");
+      lista.add("Ônibus convencional da RMR; pode combinar com metrô/VLT em parte do trajeto.");
+    }
+    if (modal == Modal.BRT) {
+      lista.add("BRT: corredor exclusivo estimado — menos afetado pelo congestionamento de superfície.");
+    }
+    if (modal == Modal.METRO) {
+      lista.add("Metrô/VLT elétrico (ODS 7.2): menor emissão por km-passageiro que ônibus a diesel.");
       if (Boolean.TRUE.equals(origem.metro()) && Boolean.TRUE.equals(destino.metro())) {
-        lista.add("Origem e destino têm estação: menos transferências no trecho coletivo.");
+        lista.add("Origem e destino têm estação próxima no mapa.");
       }
-      if ("simulacao".equals(fonte)) {
-        lista.add("Traçado estimado para este trecho de coletivo.");
-      }
+    }
+    if (modal == Modal.APLICATIVO) {
+      lista.add("App de carro (estilo Uber/99): custo por km maior que carro próprio; emissão semelhante.");
     }
     if (modal == Modal.CARRO) {
       lista.add("Use como baseline: o painel compara o CO₂ evitado em relação a este modal.");
     }
+    if (modal.ehTransitoPublico() && "simulacao".equals(fonte)) {
+      lista.add("Traçado estimado para este trecho de transporte público.");
+    }
     return lista;
+  }
+
+  private static String notaHorario(String horario) {
+    if ("tarde".equals(horario)) {
+      return "Horário da tarde: tempo de carro, app e ônibus/BRT aumentado pelo congestionamento estimado.";
+    }
+    if ("noite".equals(horario)) {
+      return "Horário noturno: menor frequência no ônibus/BRT e ajuste leve no tempo dos demais modos.";
+    }
+    return "Horário da manhã: ajuste moderado de tráfego no carro, app e transporte de superfície.";
   }
 
   private static double curvaturaDoModal(Modal modal) {
@@ -191,6 +349,11 @@ public class ComparadorService {
     if (modal == Modal.BICICLETA) {
       return -0.006;
     }
+    if (modal == Modal.APLICATIVO) {
+      return 0.008;
+    }
     return 0.01;
   }
+
+  private record Contexto(String horario, String clima) {}
 }

@@ -1,16 +1,50 @@
 import { useCatalogo } from '../contexto/Catalogo'
+import { ROTULO_MODAL, type Modal } from '../tipos'
+
+const MODAIS: Modal[] = ['pe', 'bicicleta', 'coletivo', 'brt', 'metro', 'aplicativo', 'carro']
+
+const ROTULO_PREFERENCIA = {
+  sustentavel: 'Mais sustentável',
+  rapido: 'Mais rápido',
+  barato: 'Mais barato',
+} as const
+
+function formatarCusto(modal: Modal, fixo: number, porKm: number) {
+  if (porKm > 0) {
+    return `R$ ${fixo.toFixed(2)} + R$ ${porKm.toFixed(2)}/km`
+  }
+  if (fixo > 0) {
+    return modal === 'coletivo' || modal === 'brt' || modal === 'metro'
+      ? `tarifa R$ ${fixo.toFixed(2)}`
+      : `R$ ${fixo.toFixed(2)}`
+  }
+  return 'R$ 0,00'
+}
 
 export function PaginaTransparencia() {
   const { fatores } = useCatalogo()
-  const { co2GPorKm, kcalPorKm, custoBrl } = fatores
+  const {
+    co2GPorKm,
+    kcalPorKm,
+    custoBrl,
+    fatorRede,
+    velocidadeKmh,
+    pesosPreferencia,
+    fatorHorarioMotor,
+    fatorHorarioTransito,
+    fatorClimaAtivo,
+    fatorClimaMotor,
+  } = fatores
 
   return (
     <div className="page narrow">
       <p className="kicker">Metodologia</p>
       <h1>Como o UrbaMove calcula cada viagem</h1>
       <p className="lede">
-        Indicadores de tempo, custo, CO₂ e calorias são gerados a partir do trajeto escolhido e
-        dos fatores abaixo. As metas da Agenda 2030 orientam a comparação entre modos.
+        Indicadores de tempo, custo, CO₂ e calorias saem do trajeto e dos fatores abaixo. Horário
+        e clima ajustam o tempo; a preferência aplica pesos explícitos em tempo, custo, CO₂ e
+        risco viário para ranquear as opções. Qualquer origem/destino na RMR serve — trechos
+        citados em apresentações (ex.: Sé → Piedade) são só exemplos de uso.
       </p>
 
       <h2>Fórmula de CO₂</h2>
@@ -20,45 +54,115 @@ export function PaginaTransparencia() {
         reta.
       </p>
       <div className="table-wrap">
-      <table className="table">
-        <thead>
-          <tr>
-            <th>Modal</th>
-            <th>gCO₂e / km</th>
-            <th>kcal / km</th>
-            <th>Custo</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>A pé</td>
-            <td>{co2GPorKm.pe}</td>
-            <td>{kcalPorKm.pe}</td>
-            <td>R$ {custoBrl.pe.fixo.toFixed(2)}</td>
-          </tr>
-          <tr>
-            <td>Bicicleta</td>
-            <td>{co2GPorKm.bicicleta}</td>
-            <td>{kcalPorKm.bicicleta}</td>
-            <td>R$ {custoBrl.bicicleta.fixo.toFixed(2)}</td>
-          </tr>
-          <tr>
-            <td>Coletivo</td>
-            <td>{co2GPorKm.coletivo}</td>
-            <td>{kcalPorKm.coletivo}</td>
-            <td>tarifa R$ {custoBrl.coletivo.fixo.toFixed(2)}</td>
-          </tr>
-          <tr>
-            <td>Carro</td>
-            <td>{co2GPorKm.carro}</td>
-            <td>{kcalPorKm.carro}</td>
-            <td>
-              R$ {custoBrl.carro.fixo.toFixed(2)} + R$ {custoBrl.carro.porKm.toFixed(2)}/km
-            </td>
-          </tr>
-        </tbody>
-      </table>
+        <table className="table">
+          <thead>
+            <tr>
+              <th>Modal</th>
+              <th>gCO₂e / km</th>
+              <th>kcal / km</th>
+              <th>Custo</th>
+              <th>Fator rede</th>
+              <th>km/h base</th>
+            </tr>
+          </thead>
+          <tbody>
+            {MODAIS.map((modal) => (
+              <tr key={modal}>
+                <td>{ROTULO_MODAL[modal]}</td>
+                <td>{co2GPorKm[modal]}</td>
+                <td>{kcalPorKm[modal]}</td>
+                <td>{formatarCusto(modal, custoBrl[modal].fixo, custoBrl[modal].porKm)}</td>
+                <td>{fatorRede[modal]}</td>
+                <td>{velocidadeKmh[modal]}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
+
+      <h2>Pesos multiobjetivo (preferência)</h2>
+      <p>
+        Score = w<sub>t</sub>·tempo<sub>norm</sub> + w<sub>c</sub>·custo<sub>norm</sub> +
+        w<sub>e</sub>·CO₂<sub>norm</sub> + w<sub>r</sub>·risco<sub>norm</sub>. Menor score fica
+        primeiro. Os pesos somam 1,0 em cada perfil.
+      </p>
+      <div className="table-wrap">
+        <table className="table">
+          <thead>
+            <tr>
+              <th>Preferência</th>
+              <th>Tempo</th>
+              <th>Custo</th>
+              <th>CO₂</th>
+              <th>Risco</th>
+            </tr>
+          </thead>
+          <tbody>
+            {(Object.keys(pesosPreferencia) as (keyof typeof pesosPreferencia)[]).map((chave) => {
+              const pesos = pesosPreferencia[chave]
+              return (
+                <tr key={chave}>
+                  <td>{ROTULO_PREFERENCIA[chave]}</td>
+                  <td>{pesos.tempo.toFixed(2)}</td>
+                  <td>{pesos.custo.toFixed(2)}</td>
+                  <td>{pesos.co2.toFixed(2)}</td>
+                  <td>{pesos.risco.toFixed(2)}</td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Variáveis de contexto</h2>
+      <p>
+        Tempo final (min) = tempo base × fator de horário × fator de clima. Os fatores abaixo
+        vêm do catálogo da API.
+      </p>
+      <div className="table-wrap">
+        <table className="table">
+          <thead>
+            <tr>
+              <th>Horário</th>
+              <th>Motor / app / carro</th>
+              <th>Ônibus / BRT / metrô</th>
+            </tr>
+          </thead>
+          <tbody>
+            {(['manha', 'tarde', 'noite'] as const).map((h) => (
+              <tr key={h}>
+                <td>{h === 'manha' ? 'Manhã' : h === 'tarde' ? 'Tarde' : 'Noite'}</td>
+                <td>×{fatorHorarioMotor[h]}</td>
+                <td>×{fatorHorarioTransito[h]}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="table-wrap">
+        <table className="table">
+          <thead>
+            <tr>
+              <th>Clima</th>
+              <th>Ativo (a pé / bike)</th>
+              <th>Motor / coletivo</th>
+            </tr>
+          </thead>
+          <tbody>
+            {(['seco', 'chuva', 'calor'] as const).map((c) => (
+              <tr key={c}>
+                <td>{c === 'seco' ? 'Seco' : c === 'chuva' ? 'Chuva' : 'Calor'}</td>
+                <td>×{fatorClimaAtivo[c]}</td>
+                <td>×{fatorClimaMotor[c]}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Clima pode ser escolhido manualmente ou via <code>GET /api/clima</code> (Open-Meteo),
+        que classifica seco / chuva / calor a partir de precipitação e temperatura na RMR.
+      </p>
 
       <h2>Bases utilizadas</h2>
       <ul>
@@ -75,6 +179,11 @@ export function PaginaTransparencia() {
           Risco viário: histórico de sinistros de trânsito em Recife, agregado por bairro. Trechos
           a pé ou de bicicleta com muitos registros envolvendo pedestre ou ciclista descem na
           lista. Olinda e Jaboatão ainda não entram neste indicador.
+        </li>
+        <li>
+          Pesos multiobjetivo e fatores de horário/clima são parâmetros explícitos do catálogo
+          (editáveis no backend). O clima em tempo real usa Open-Meteo; o tráfego em tempo real
+          ainda não entra no modelo.
         </li>
       </ul>
     </div>

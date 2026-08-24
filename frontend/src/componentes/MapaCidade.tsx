@@ -12,13 +12,7 @@ import {
 } from 'react-leaflet'
 import { useCatalogo } from '../contexto/Catalogo'
 import type { Coordenada, Modal } from '../tipos'
-
-const COR_MODAL: Record<Modal, string> = {
-  pe: '#0e8f86',
-  bicicleta: '#1d6fd6',
-  coletivo: '#123a63',
-  carro: '#b42318',
-}
+import { COR_MODAL } from '../tipos'
 
 function pino(cor: string) {
   return divIcon({

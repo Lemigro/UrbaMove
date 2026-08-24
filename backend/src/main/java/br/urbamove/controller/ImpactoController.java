@@ -120,7 +120,7 @@ public class ImpactoController {
 
     origem = origem.normalizado();
     destino = destino.normalizado();
-    List<RotaComparada> rotas = comparador.comparar(origem, destino);
+    List<RotaComparada> rotas = comparador.comparar(origem, destino, "manha", "seco");
     RotaComparada escolhida = rotas.stream()
         .filter(rota -> modal.getCodigo().equals(rota.modal()))
         .findFirst()

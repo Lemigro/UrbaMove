@@ -21,6 +21,9 @@ export function CartaoRota({ rota, selecionado, aoSelecionar, aoSalvar }: Propri
             {formatarMinutos(rota.minutos)}
           </strong>
         </header>
+        {rota.pontuacao != null ? (
+          <p className="fonte-rota">Score multiobjetivo: {rota.pontuacao.toFixed(3)}</p>
+        ) : null}
         {rota.fonte === 'google' ? <p className="fonte-rota">Google Routes</p> : null}
         {rota.riscoViario?.inviavel ? (
           <p className="alerta-risco">

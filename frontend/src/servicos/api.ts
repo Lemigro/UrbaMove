@@ -1,4 +1,14 @@
-import type { Catalogo, Lugar, Modal, RespostaImpacto, RotaComparada } from '../tipos'
+import type {
+  Catalogo,
+  Clima,
+  HorarioDia,
+  Lugar,
+  Modal,
+  PreferenciaRota,
+  RespostaClima,
+  RespostaImpacto,
+  RotaComparada,
+} from '../tipos'
 import { lerIdentidade } from './sessao'
 
 async function pedirJson<T>(caminho: string, opcoes?: RequestInit): Promise<T> {
@@ -35,12 +45,32 @@ export function identificarPonto(lat: number, lng: number): Promise<{ lugar: Lug
 export function obterRotas(
   origem: Lugar,
   destino: Lugar,
-  sustentavelPrimeiro: boolean,
+  opcoes: {
+    horario: HorarioDia
+    clima: Clima
+    preferencia: PreferenciaRota
+  },
 ): Promise<{ rotas: RotaComparada[] }> {
   return pedirJson('/api/rotas', {
     method: 'POST',
-    body: JSON.stringify({ origem, destino, sustentavelPrimeiro }),
+    body: JSON.stringify({
+      origem,
+      destino,
+      horario: opcoes.horario,
+      clima: opcoes.clima,
+      preferencia: opcoes.preferencia,
+    }),
   })
+}
+
+export function obterClimaAtual(lat?: number, lng?: number): Promise<RespostaClima> {
+  const params = new URLSearchParams()
+  if (lat != null && lng != null) {
+    params.set('lat', String(lat))
+    params.set('lng', String(lng))
+  }
+  const query = params.toString()
+  return pedirJson<RespostaClima>(query ? `/api/clima?${query}` : '/api/clima')
 }
 
 export function obterImpacto(): Promise<RespostaImpacto> {

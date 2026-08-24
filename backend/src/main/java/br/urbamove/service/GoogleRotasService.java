@@ -56,7 +56,7 @@ public class GoogleRotasService {
     corpo.put("travelMode", modal.getModoGoogle());
     corpo.put("languageCode", "pt-BR");
     corpo.put("units", "METRIC");
-    if (modal == Modal.CARRO) {
+    if (modal == Modal.CARRO || modal == Modal.APLICATIVO) {
       corpo.put("routingPreference", "TRAFFIC_UNAWARE");
     }
 

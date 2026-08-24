@@ -15,5 +15,6 @@ public record RotaComparada(
     List<String> notas,
     boolean acessivel,
     String fonte,
-    RiscoViario riscoViario
+    RiscoViario riscoViario,
+    Double pontuacao
 ) {}

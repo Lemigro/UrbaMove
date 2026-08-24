@@ -37,10 +37,12 @@ public class RotasController {
       throw new ApiException(HttpStatus.BAD_REQUEST, "Escolha origem e destino diferentes.");
     }
 
-    List<RotaComparada> lista = comparador.comparar(origem, destino);
-    if (pedido.sustentavelPrimeiroOuPadrao()) {
-      lista = comparador.ordenarPorSustentabilidade(lista);
-    }
+    String horario = pedido.horarioOuPadrao();
+    String clima = pedido.climaOuPadrao();
+    String preferencia = pedido.preferenciaOuPadrao();
+
+    List<RotaComparada> lista = comparador.comparar(origem, destino, horario, clima);
+    lista = comparador.ordenar(lista, preferencia, clima);
     return new RespostaRotas(origem, destino, lista);
   }
 }
