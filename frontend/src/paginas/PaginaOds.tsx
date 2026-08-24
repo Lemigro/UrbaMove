@@ -1,8 +1,8 @@
 import { useEffect } from 'react'
-import { usarCatalogo } from '../contexto/Catalogo'
+import { useCatalogo } from '../contexto/Catalogo'
 
 export function PaginaOds() {
-  const { ods } = usarCatalogo()
+  const { ods } = useCatalogo()
 
   useEffect(() => {
     const id = window.location.hash.replace('#', '')

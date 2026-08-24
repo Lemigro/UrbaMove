@@ -1,13 +1,13 @@
 import { useState, type FormEvent } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { usarIdentidade } from '../contexto/Identidade'
+import { useIdentidade } from '../contexto/Identidade'
 import { alertaErro } from '../servicos/alertas'
 import { atualizarIdentidade } from '../servicos/api'
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export function PaginaEntrada() {
-  const { identidade, lembrar } = usarIdentidade()
+  const { identidade, lembrar } = useIdentidade()
   const navegar = useNavigate()
   const local = useLocation()
   const destino = (local.state as { de?: string } | null)?.de

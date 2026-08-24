@@ -1,7 +1,7 @@
 import { BookOpen, Route, Target } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { usarCatalogo } from '../contexto/Catalogo'
-import { usarIdentidade } from '../contexto/Identidade'
+import { useCatalogo } from '../contexto/Catalogo'
+import { useIdentidade } from '../contexto/Identidade'
 
 const PASSOS = [
   {
@@ -22,8 +22,8 @@ const PASSOS = [
 ]
 
 export function PaginaInicio() {
-  const { ods } = usarCatalogo()
-  const { identidade } = usarIdentidade()
+  const { ods } = useCatalogo()
+  const { identidade } = useIdentidade()
   const odsPrincipais = ods.filter((item) => item.papel === 'principal')
   const primeiroNome = identidade?.nome.split(/\s+/)[0]
 

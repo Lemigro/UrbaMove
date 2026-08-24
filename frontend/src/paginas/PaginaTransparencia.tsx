@@ -1,7 +1,7 @@
-import { usarCatalogo } from '../contexto/Catalogo'
+import { useCatalogo } from '../contexto/Catalogo'
 
 export function PaginaTransparencia() {
-  const { fatores } = usarCatalogo()
+  const { fatores } = useCatalogo()
   const { co2GPorKm, kcalPorKm, custoBrl } = fatores
 
   return (

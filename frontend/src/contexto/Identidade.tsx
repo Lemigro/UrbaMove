@@ -30,10 +30,10 @@ export function ProvedorIdentidade({ children }: { children: ReactNode }) {
   return <ContextoIdentidade.Provider value={valor}>{children}</ContextoIdentidade.Provider>
 }
 
-export function usarIdentidade(): Contexto {
+export function useIdentidade(): Contexto {
   const contexto = useContext(ContextoIdentidade)
   if (!contexto) {
-    throw new Error('usarIdentidade precisa estar dentro de ProvedorIdentidade.')
+    throw new Error('useIdentidade precisa estar dentro de ProvedorIdentidade.')
   }
   return contexto
 }

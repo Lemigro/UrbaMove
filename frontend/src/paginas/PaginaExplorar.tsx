@@ -1,7 +1,7 @@
 import { Bike, Bus, TrainFront } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { MapaCidade } from '../componentes/MapaCidade'
-import { usarCatalogo } from '../contexto/Catalogo'
+import { useCatalogo } from '../contexto/Catalogo'
 
 const CORES = {
   bicicleta: '#1d6fd6',
@@ -10,7 +10,7 @@ const CORES = {
 }
 
 export function PaginaExplorar() {
-  const { camadas } = usarCatalogo()
+  const { camadas } = useCatalogo()
   const [mostrarBicicleta, definirMostrarBicicleta] = useState(true)
   const [mostrarMetro, definirMostrarMetro] = useState(true)
   const [mostrarOnibus, definirMostrarOnibus] = useState(false)

@@ -38,10 +38,10 @@ export function ProvedorCatalogo({ children }: { children: ReactNode }) {
   return <ContextoCatalogo.Provider value={catalogo}>{children}</ContextoCatalogo.Provider>
 }
 
-export function usarCatalogo(): Catalogo {
+export function useCatalogo(): Catalogo {
   const catalogo = useContext(ContextoCatalogo)
   if (!catalogo) {
-    throw new Error('usarCatalogo precisa estar dentro de ProvedorCatalogo.')
+    throw new Error('useCatalogo precisa estar dentro de ProvedorCatalogo.')
   }
   return catalogo
 }

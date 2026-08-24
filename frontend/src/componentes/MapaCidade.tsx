@@ -10,7 +10,7 @@ import {
   useMap,
   useMapEvents,
 } from 'react-leaflet'
-import { usarCatalogo } from '../contexto/Catalogo'
+import { useCatalogo } from '../contexto/Catalogo'
 import type { Coordenada, Modal } from '../tipos'
 
 const COR_MODAL: Record<Modal, string> = {
@@ -54,7 +54,7 @@ type PropriedadesMapa = {
 
 function AjustarVisao({ empacotado }: { empacotado: string }) {
   const mapa = useMap()
-  const { cidade } = usarCatalogo()
+  const { cidade } = useCatalogo()
   useEffect(() => {
     const pontos = JSON.parse(empacotado) as Coordenada[]
     if (pontos.length < 2) {
@@ -112,7 +112,7 @@ export function MapaCidade({
   sobreposicoes = [],
   aoClicar,
 }: PropriedadesMapa) {
-  const { cidade } = usarCatalogo()
+  const { cidade } = useCatalogo()
   const limites: Coordenada[] = []
   if (origem) limites.push(origem)
   if (destino) limites.push(destino)

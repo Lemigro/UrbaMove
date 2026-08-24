@@ -2,7 +2,7 @@ import { BarChart3, House, Info, LogOut, Map, Menu, Route, Target, X } from 'luc
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { ProvedorCatalogo } from '../contexto/Catalogo'
-import { usarIdentidade } from '../contexto/Identidade'
+import { useIdentidade } from '../contexto/Identidade'
 
 function Marca({ classe = '' }: { classe?: string }) {
   return (
@@ -25,7 +25,7 @@ const LINKS_NAV = [
 ]
 
 export function Estrutura() {
-  const { identidade, sair } = usarIdentidade()
+  const { identidade, sair } = useIdentidade()
   const navegar = useNavigate()
   const local = useLocation()
   const [menuAberto, definirMenuAberto] = useState(false)
