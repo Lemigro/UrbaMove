@@ -87,6 +87,7 @@ export function PaginaTransparencia() {
           <tbody>
             {modais.map((modal) => {
               const custo = custoBrl[modal]
+              if (!custo) return null
               return (
                 <tr key={modal}>
                   <td>{ROTULO_MODAL[modal]}</td>
