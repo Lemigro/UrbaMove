@@ -208,8 +208,8 @@ def main() -> None:
     )
     pdf.item("Entrada com nome e e-mail (/entrar).")
     pdf.item(
-        "Planejar viagem: busca de endereço, clique no mapa, comparação de 7 modais "
-        "(a pé, bicicleta, ônibus, BRT, metrô, app e carro), com horário, clima e "
+        "Planejar viagem: busca de endereço, clique no mapa, comparação de 8 modais "
+        "(a pé, bicicleta, ônibus, BRT, metrô, app, carro elétrico e carro), com horário, clima e "
         "preferência ponderada (tempo, custo, CO₂, risco)."
     )
     pdf.item(
@@ -239,7 +239,7 @@ def main() -> None:
     pdf.item("GET /api/catalogo — cidade, ODS, camadas, fatores.")
     pdf.item("GET /api/lugares?q= — busca Nominatim.")
     pdf.item(
-        "POST /api/rotas — compara 7 modais (origem, destino, horario, clima, preferencia)."
+        "POST /api/rotas — compara 8 modais (origem, destino, horario, clima, preferencia)."
     )
     pdf.item("GET /api/clima?lat&lng — clima atual (Open-Meteo): seco, chuva ou calor.")
     pdf.item("GET /api/impacto — perfil e estatísticas da semana.")
@@ -253,14 +253,19 @@ def main() -> None:
         "Distância = Haversine × fator de rede, ou traçado da Google Routes API."
     )
     pdf.item(
-        "CO2 (g/km): pe 0 | bike 0 | ônibus 89 | BRT 70 | metrô 45 | app 171 | carro 171."
+        "CO2 (g/km): pe 0 | bike 0 | ônibus 89 | BRT 70 | metrô 45 | app 171 | "
+        "elétrico 50 | carro 171."
     )
     pdf.item(
-        "Calorias/km: pe 55 | bike 32 | ônibus 8 | BRT 6 | metrô 5 | app/carro 0."
+        "Calorias/km: pe 55 | bike 32 | ônibus 8 | BRT 6 | metrô 5 | app/elétrico/carro 0."
     )
     pdf.item(
         "Custo: ônibus/BRT/metrô tarifa R$ 5; app R$ 7,50 + R$ 1,60/km; "
-        "carro R$ 8 + R$ 0,85/km; pe/bike R$ 0."
+        "elétrico ~R$ 0,15/km (energia); carro R$ 8 + R$ 0,85/km; pe/bike R$ 0."
+    )
+    pdf.item(
+        "Carro elétrico: assume carga em casa/destino; não modela eletroposto no trajeto "
+        "(ODS 7.2 / 13.3)."
     )
     pdf.item("Fator de rede e velocidade base por modal no catálogo da API.")
     pdf.item("Risco viário (Recife): entra no score multiobjetivo para pe/bike.")

@@ -10,6 +10,7 @@ public enum Modal {
   BRT("brt", "BRT", "TRANSIT"),
   METRO("metro", "Metrô / VLT", "TRANSIT"),
   APLICATIVO("aplicativo", "App (carro)", "DRIVE"),
+  ELETRICO("eletrico", "Carro elétrico", "DRIVE"),
   CARRO("carro", "Carro", "DRIVE");
 
   private final String codigo;
@@ -44,7 +45,12 @@ public enum Modal {
   }
 
   public boolean ehMotor() {
-    return this == CARRO || this == APLICATIVO;
+    return this == CARRO || this == APLICATIVO || this == ELETRICO;
+  }
+
+  /** Carro a combustão usado como baseline de CO₂ evitado no painel. */
+  public boolean ehBaselineCombustao() {
+    return this == CARRO;
   }
 
   @JsonCreator

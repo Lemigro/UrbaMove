@@ -156,17 +156,18 @@ Assets em `frontend/public/`:
 ## Funcionalidades
 
 - Entrada com nome e e-mail
-- Planejar viagem e comparar a pé, bicicleta, ônibus, BRT, metrô, app e carro
+- Planejar viagem e comparar a pé, bicicleta, ônibus, BRT, metrô, app, carro elétrico e carro
 - Controles de **horário** (manhã / tarde / noite), **clima** (seco / chuva / calor) e **preferência** (sustentável / rápido / barato) com pesos explícitos
 - Botão **Usar clima atual** (`GET /api/clima`, Open-Meteo)
 - Em Recife, despriorizar a pé e a bicicleta em bairros com histórico elevado de sinistros
 - Mapa com ciclovias, metrô e paradas da região
-- Painel da semana com CO₂ evitado
+- Painel da semana com CO₂ evitado (baseline = carro a combustão)
 - Páginas de ODS e metodologia (fórmulas, pesos e variáveis de contexto)
 
 ## Metodologia (resumo)
 
-- **CO₂ (g)** = km × fator do modal (catálogo: pe/bike/ônibus/BRT/metrô/app/carro)
+- **CO₂ (g)** = km × fator do modal (catálogo: pe/bike/ônibus/BRT/metrô/app/elétrico/carro)
+- **Carro elétrico:** ~50 g/km (rede BR) e ~R$ 0,15/km de energia; assume carga em casa/destino
 - **Tempo (min)** = tempo base × fator de horário × fator de clima
 - **Horário:** manhã, tarde ou noite (motor vs. transporte público com fatores distintos)
 - **Clima:** seco, chuva ou calor (chuva/calor penalizam modos ativos)

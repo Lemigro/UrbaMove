@@ -104,7 +104,7 @@ export function PaginaPlanejar() {
         <p className="lede">
           Informe origem e destino em Recife, Olinda ou Jaboatão dos Guararapes. Horário e clima
           ajustam o tempo; a preferência aplica pesos em tempo, custo, CO₂ e risco para ordenar
-          as opções (a pé, bike, ônibus, BRT, metrô, app e carro).
+          as opções (a pé, bike, ônibus, BRT, metrô, app, carro elétrico e carro).
         </p>
         <form className="plan-form" onSubmit={(evento) => evento.preventDefault()}>
           <CampoLugar

@@ -43,7 +43,7 @@ public class GoogleRotasService {
       return null;
     }
 
-    String idCache = modal.getCodigo() + ":" + origem.lat() + "," + origem.lng()
+    String idCache = chaveCache(modal) + ":" + origem.lat() + "," + origem.lng()
         + ":" + destino.lat() + "," + destino.lng();
     TrechoGoogle lembrado = cache.get(idCache);
     if (lembrado != null) {
@@ -56,7 +56,7 @@ public class GoogleRotasService {
     corpo.put("travelMode", modal.getModoGoogle());
     corpo.put("languageCode", "pt-BR");
     corpo.put("units", "METRIC");
-    if (modal == Modal.CARRO || modal == Modal.APLICATIVO) {
+    if (modal.ehMotor()) {
       corpo.put("routingPreference", "TRAFFIC_UNAWARE");
     }
 
@@ -150,6 +150,11 @@ public class GoogleRotasService {
         "location",
         Map.of("latLng", Map.of("latitude", lugar.lat(), "longitude", lugar.lng()))
     );
+  }
+
+  /** Carro, app e elétrico compartilham o mesmo pedido DRIVE no Google. */
+  private static String chaveCache(Modal modal) {
+    return modal.ehMotor() ? "DRIVE" : modal.getCodigo();
   }
 
   @JsonIgnoreProperties(ignoreUnknown = true)

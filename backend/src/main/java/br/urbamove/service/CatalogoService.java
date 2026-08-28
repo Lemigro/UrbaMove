@@ -27,16 +27,16 @@ public class CatalogoService {
   );
 
   private static final Map<String, Double> CO2_G_POR_KM = mapa(
-      0.0, 0.0, 89.0, 70.0, 45.0, 171.0, 171.0
+      0.0, 0.0, 89.0, 70.0, 45.0, 171.0, 50.0, 171.0
   );
   private static final Map<String, Double> KCAL_POR_KM = mapa(
-      55.0, 32.0, 8.0, 6.0, 5.0, 0.0, 0.0
+      55.0, 32.0, 8.0, 6.0, 5.0, 0.0, 0.0, 0.0
   );
   private static final Map<String, Double> VELOCIDADE_KMH = mapa(
-      4.6, 14.0, 16.0, 22.0, 28.0, 20.0, 22.0
+      4.6, 14.0, 16.0, 22.0, 28.0, 20.0, 22.0, 22.0
   );
   private static final Map<String, Double> FATOR_REDE = mapa(
-      1.28, 1.18, 1.40, 1.30, 1.22, 1.24, 1.22
+      1.28, 1.18, 1.40, 1.30, 1.22, 1.24, 1.22, 1.22
   );
   private static final Map<String, CustoModal> CUSTO_BRL;
   static {
@@ -47,6 +47,8 @@ public class CatalogoService {
     custos.put("brt", new CustoModal(5, 0));
     custos.put("metro", new CustoModal(5, 0));
     custos.put("aplicativo", new CustoModal(7.5, 1.6));
+    // ~0,16 kWh/km × ~R$ 0,95/kWh (tarifa residencial aproximada RMR)
+    custos.put("eletrico", new CustoModal(0, 0.15));
     custos.put("carro", new CustoModal(8, 0.85));
     CUSTO_BRL = Map.copyOf(custos);
   }
@@ -147,6 +149,7 @@ public class CatalogoService {
       double brt,
       double metro,
       double aplicativo,
+      double eletrico,
       double carro
   ) {
     Map<String, Double> valores = new LinkedHashMap<>();
@@ -156,6 +159,7 @@ public class CatalogoService {
     valores.put("brt", brt);
     valores.put("metro", metro);
     valores.put("aplicativo", aplicativo);
+    valores.put("eletrico", eletrico);
     valores.put("carro", carro);
     return Map.copyOf(valores);
   }

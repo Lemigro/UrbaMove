@@ -9,6 +9,7 @@ export type Modal =
   | 'brt'
   | 'metro'
   | 'aplicativo'
+  | 'eletrico'
   | 'carro'
 
 export const ROTULO_MODAL: Record<Modal, string> = {
@@ -18,6 +19,7 @@ export const ROTULO_MODAL: Record<Modal, string> = {
   brt: 'BRT',
   metro: 'Metrô / VLT',
   aplicativo: 'App (carro)',
+  eletrico: 'Carro elétrico',
   carro: 'Carro',
 }
 
@@ -28,6 +30,7 @@ export const COR_MODAL: Record<Modal, string> = {
   brt: '#0b6e4f',
   metro: '#5b2c6f',
   aplicativo: '#c47b1a',
+  eletrico: '#148f77',
   carro: '#b42318',
 }
 
@@ -129,16 +132,17 @@ export type PesosCriterio = {
 }
 
 export type Fatores = {
-  co2GPorKm: Record<Modal, number>
-  kcalPorKm: Record<Modal, number>
-  velocidadeKmh: Record<Modal, number>
-  custoBrl: Record<Modal, { fixo: number; porKm: number }>
-  fatorRede: Record<Modal, number>
-  pesosPreferencia: Record<PreferenciaRota, PesosCriterio>
-  fatorHorarioMotor: Record<HorarioDia, number>
-  fatorHorarioTransito: Record<HorarioDia, number>
-  fatorClimaAtivo: Record<Clima, number>
-  fatorClimaMotor: Record<Clima, number>
+  co2GPorKm: Partial<Record<Modal, number>> & Record<string, number>
+  kcalPorKm: Partial<Record<Modal, number>> & Record<string, number>
+  velocidadeKmh: Partial<Record<Modal, number>> & Record<string, number>
+  custoBrl: Partial<Record<Modal, { fixo: number; porKm: number }>> &
+    Record<string, { fixo: number; porKm: number }>
+  fatorRede: Partial<Record<Modal, number>> & Record<string, number>
+  pesosPreferencia?: Partial<Record<PreferenciaRota, PesosCriterio>>
+  fatorHorarioMotor?: Partial<Record<HorarioDia, number>>
+  fatorHorarioTransito?: Partial<Record<HorarioDia, number>>
+  fatorClimaAtivo?: Partial<Record<Clima, number>>
+  fatorClimaMotor?: Partial<Record<Clima, number>>
 }
 
 export type Catalogo = {

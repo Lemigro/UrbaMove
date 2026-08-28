@@ -190,7 +190,7 @@ public class ComparadorService {
       case COLETIVO -> 8;
       case BRT -> 6;
       case METRO -> 5;
-      case CARRO, APLICATIVO -> 4;
+      case CARRO, APLICATIVO, ELETRICO -> 4;
       default -> 0;
     };
     return Math.max(4, (int) Math.round((km / catalogo.velocidadeKmh(modal.getCodigo())) * 60 + espera));
@@ -277,6 +277,14 @@ public class ComparadorService {
       }
       return lista;
     }
+    if (modal == Modal.ELETRICO) {
+      return List.of(
+          new SeloOds("7", "7.2"),
+          new SeloOds("13", "13.3"),
+          new SeloOds("11", "11.6"),
+          new SeloOds("9", "9.1")
+      );
+    }
     return List.of(
         new SeloOds("11", "11.6"),
         new SeloOds("3", "3.6")
@@ -323,8 +331,14 @@ public class ComparadorService {
     if (modal == Modal.APLICATIVO) {
       lista.add("App de carro (estilo Uber/99): custo por km maior que carro próprio; emissão semelhante.");
     }
+    if (modal == Modal.ELETRICO) {
+      lista.add(
+          "Carro elétrico: CO₂ da rede elétrica (~50 g/km) e custo de energia. "
+              + "Assume carga em casa ou no destino — não modela parada em eletroposto no trajeto."
+      );
+    }
     if (modal == Modal.CARRO) {
-      lista.add("Use como baseline: o painel compara o CO₂ evitado em relação a este modal.");
+      lista.add("Carro a combustão: baseline do painel (CO₂ evitado em relação a este modal).");
     }
     if (modal.ehTransitoPublico() && "simulacao".equals(fonte)) {
       lista.add("Traçado estimado para este trecho de transporte público.");
@@ -351,6 +365,9 @@ public class ComparadorService {
     }
     if (modal == Modal.APLICATIVO) {
       return 0.008;
+    }
+    if (modal == Modal.ELETRICO) {
+      return 0.009;
     }
     return 0.01;
   }

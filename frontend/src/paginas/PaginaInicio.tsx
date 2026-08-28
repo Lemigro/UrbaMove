@@ -12,7 +12,7 @@ const PASSOS = [
   {
     n: '02',
     titulo: 'Compare os modos',
-    texto: 'A pé, bike, ônibus, BRT, metrô, app e carro: tempo, custo, CO₂ e calorias no mesmo olhar.',
+    texto: 'A pé, bike, ônibus, BRT, metrô, app, elétrico e carro: tempo, custo, CO₂ e calorias no mesmo olhar.',
   },
   {
     n: '03',
@@ -36,9 +36,10 @@ export function PaginaInicio() {
           Veja o efeito nos ODS.
         </h1>
         <p className="lede">
-          O UrbaMove compara a pé, bicicleta, ônibus, BRT, metrô, app e carro em Recife, Olinda e
-          Jaboatão dos Guararapes. A preferência aplica pesos em tempo, custo, CO₂ e risco e mostra
-          o efeito de cada viagem nas metas 11, 13 e 3 da Agenda 2030.
+          O UrbaMove compara a pé, bicicleta, ônibus, BRT, metrô, app, carro elétrico e carro a
+          combustão em Recife, Olinda e Jaboatão dos Guararapes. A preferência aplica pesos em
+          tempo, custo, CO₂ e risco e mostra o efeito de cada viagem nas metas 11, 13 e 3 da
+          Agenda 2030.
         </p>
         <div className="actions">
           <Link className="btn btn-hero-primario" to="/planejar">
