@@ -41,7 +41,7 @@ public class NominatimService {
         .queryParam("addressdetails", "1")
         .queryParam("limit", "12")
         .queryParam("countrycodes", "br")
-        .queryParam("viewbox", TerritorioRmr.VIEWBOX)
+        .queryParam("viewbox", br.urbamove.grafo.GrafoCorredorSePiedade.VIEWBOX)
         .queryParam("bounded", "1")
         .build()
         .encode()

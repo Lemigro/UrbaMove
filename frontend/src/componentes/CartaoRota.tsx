@@ -25,6 +25,7 @@ export function CartaoRota({ rota, selecionado, aoSelecionar, aoSalvar }: Propri
           <p className="fonte-rota">Score multiobjetivo: {rota.pontuacao.toFixed(3)}</p>
         ) : null}
         {rota.fonte === 'google' ? <p className="fonte-rota">Google Routes</p> : null}
+        {rota.fonte === 'dijkstra' ? <p className="fonte-rota">Grafo · Dijkstra</p> : null}
         {rota.riscoViario?.inviavel ? (
           <p className="alerta-risco">
             <ShieldAlert size={16} aria-hidden="true" />

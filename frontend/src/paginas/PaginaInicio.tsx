@@ -6,13 +6,13 @@ import { useIdentidade } from '../contexto/Identidade'
 const PASSOS = [
   {
     n: '01',
-    titulo: 'Escolha origem e destino',
-    texto: 'Digite o endereço ou clique no mapa. Você define o trajeto.',
+    titulo: 'Fixe o corredor',
+    texto: 'Sé / Marco Zero → Igreja da Piedade: o grafo acadêmico cobre esse trecho.',
   },
   {
     n: '02',
     titulo: 'Compare os modos',
-    texto: 'A pé, bike, ônibus, BRT, metrô, app, elétrico e carro: tempo, custo, CO₂ e calorias no mesmo olhar.',
+    texto: 'Dijkstra monta o caminho; a pé, bike, ônibus, BRT, metrô, app, elétrico e carro entram no ranking.',
   },
   {
     n: '03',
@@ -36,10 +36,10 @@ export function PaginaInicio() {
           Veja o efeito nos ODS.
         </h1>
         <p className="lede">
-          O UrbaMove compara a pé, bicicleta, ônibus, BRT, metrô, app, carro elétrico e carro a
-          combustão em Recife, Olinda e Jaboatão dos Guararapes. A preferência aplica pesos em
-          tempo, custo, CO₂ e risco e mostra o efeito de cada viagem nas metas 11, 13 e 3 da
-          Agenda 2030.
+          O UrbaMove compara a pé, bicicleta, ônibus, BRT, metrô, app, carro elétrico e carro no
+          corredor Sé → Igreja da Piedade, com caminho mínimo via Dijkstra/A* no grafo do trecho.
+          A preferência aplica pesos em tempo, custo, CO₂ e risco e mostra o efeito de cada viagem
+          nas metas 11, 13 e 3 da Agenda 2030.
         </p>
         <div className="actions">
           <Link className="btn btn-hero-primario" to="/planejar">

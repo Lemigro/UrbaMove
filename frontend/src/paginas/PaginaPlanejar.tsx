@@ -1,15 +1,17 @@
 import { useEffect, useState } from 'react'
-import { CloudSun, Eraser, MapPin } from 'lucide-react'
+import { CloudSun, Eraser, MapPin, Route } from 'lucide-react'
 import { CampoLugar } from '../componentes/CampoLugar'
 import { CartaoRota } from '../componentes/CartaoRota'
 import { MapaCidade } from '../componentes/MapaCidade'
+import { useCatalogo } from '../contexto/Catalogo'
 import { alertaErro, alertaSucesso, alertaAviso } from '../servicos/alertas'
 import { identificarPonto, obterClimaAtual, obterRotas, registrarViagem } from '../servicos/api'
 import type { Clima, Coordenada, HorarioDia, Lugar, Modal, PreferenciaRota, RotaComparada } from '../tipos'
 
 export function PaginaPlanejar() {
-  const [origem, definirOrigem] = useState<Lugar | null>(null)
-  const [destino, definirDestino] = useState<Lugar | null>(null)
+  const { corredor } = useCatalogo()
+  const [origem, definirOrigem] = useState<Lugar | null>(corredor?.origemPadrao ?? null)
+  const [destino, definirDestino] = useState<Lugar | null>(corredor?.destinoPadrao ?? null)
   const [alvoClique, definirAlvoClique] = useState<'origem' | 'destino'>('origem')
   const [horario, definirHorario] = useState<HorarioDia>('manha')
   const [clima, definirClima] = useState<Clima>('seco')
@@ -39,7 +41,10 @@ export function PaginaPlanejar() {
         if (ativo) definirRotas(resposta.rotas)
       })
       .catch((falha: Error) => {
-        if (ativo) void alertaErro('Não foi possível comparar as rotas', falha.message)
+        if (ativo) {
+          definirRotas([])
+          void alertaErro('Não foi possível comparar as rotas', falha.message)
+        }
       })
     return () => {
       ativo = false
@@ -96,15 +101,23 @@ export function PaginaPlanejar() {
     }
   }
 
+  function aplicarTrechoAcademico() {
+    if (!corredor) return
+    definirOrigem(corredor.origemPadrao)
+    definirDestino(corredor.destinoPadrao)
+    definirModalAtivo(null)
+    definirAlvoClique('destino')
+  }
+
   return (
     <div className="page split">
       <section>
-        <p className="kicker">Planejar viagem</p>
-        <h1>Compare os modos no mesmo trajeto</h1>
+        <p className="kicker">Planejar viagem · APCA</p>
+        <h1>Compare os modos no corredor Sé → Piedade</h1>
         <p className="lede">
-          Informe origem e destino em Recife, Olinda ou Jaboatão dos Guararapes. Horário e clima
-          ajustam o tempo; a preferência aplica pesos em tempo, custo, CO₂ e risco para ordenar
-          as opções (a pé, bike, ônibus, BRT, metrô, app, carro elétrico e carro).
+          Escopo acadêmico: Catedral da Sé / Marco Zero até a Igreja da Piedade. O trajeto sai de
+          Dijkstra (e A* para métrica de expansão) sobre o grafo do corredor. Horário, clima e
+          preferência ajustam o ranking multiobjetivo.
         </p>
         <form className="plan-form" onSubmit={(evento) => evento.preventDefault()}>
           <CampoLugar
@@ -121,6 +134,12 @@ export function PaginaPlanejar() {
             aoFocar={() => definirAlvoClique('destino')}
             aoEscolher={definirDestino}
           />
+          {corredor ? (
+            <button type="button" className="btn quiet" onClick={aplicarTrechoAcademico}>
+              <Route size={16} aria-hidden="true" />
+              Usar Sé → Igreja da Piedade
+            </button>
+          ) : null}
           <div className="plan-vars">
             <label>
               Horário
@@ -181,7 +200,8 @@ export function PaginaPlanejar() {
           </button>
           <p className="map-hint">
             <MapPin size={16} aria-hidden="true" />
-            Clique no mapa para marcar a {alvoClique}.
+            Clique no mapa (dentro do corredor) para marcar a {alvoClique}.
+            {corredor ? ` Grafo: ${corredor.nos} nós · ${corredor.arestas} arestas.` : null}
           </p>
         </form>
         <div className="cards">
@@ -207,9 +227,11 @@ export function PaginaPlanejar() {
           aoClicar={(coordenada) => void marcarNoMapa(coordenada)}
         />
         <p className="map-cap">
-          {rotas.some((rota) => rota.fonte === 'google')
-            ? 'Traçado e tempo calculados pela Routes API. O CO₂ segue os fatores do UrbaMove.'
-            : 'Busque um endereço ou clique no mapa para marcar o ponto.'}
+          {rotas.some((rota) => rota.fonte === 'dijkstra')
+            ? 'Traçado pelo grafo do corredor (Dijkstra). As notas comparam expansão com A*.'
+            : rotas.some((rota) => rota.fonte === 'google')
+              ? 'Traçado e tempo calculados pela Routes API. O CO₂ segue os fatores do UrbaMove.'
+              : 'Use o atalho Sé → Piedade ou clique no corredor da orla.'}
         </p>
       </aside>
     </div>

@@ -66,7 +66,7 @@ export type RotaComparada = {
   selos: SeloOds[]
   notas: string[]
   acessivel: boolean
-  fonte: 'google' | 'simulacao'
+  fonte: 'google' | 'simulacao' | 'dijkstra'
   pontuacao?: number | null
   riscoViario?: {
     nivel: 'baixo' | 'medio' | 'alto' | 'indisponivel'
@@ -151,6 +151,20 @@ export type Catalogo = {
   camadas: CamadaMapa[]
   fatores: Fatores
   googleRotas: boolean
+  corredor?: Corredor
+}
+
+export type Corredor = {
+  id: string
+  nome: string
+  descricao: string
+  origemPadrao: Lugar
+  destinoPadrao: Lugar
+  bbox: [number, number, number, number]
+  nos: number
+  arestas: number
+  algoritmoPadrao: string
+  ancoras: { nome: string; lat: number; lng: number }[]
 }
 
 export type EstatisticasSemana = {

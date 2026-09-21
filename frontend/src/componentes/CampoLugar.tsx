@@ -59,7 +59,7 @@ export function CampoLugar({ rotulo, valor, aoEscolher, ativo = false, aoFocar }
           id={id}
           type="search"
           autoComplete="off"
-          placeholder="Endereço em Recife, Olinda ou Jaboatão"
+          placeholder="Endereço no corredor Sé → Piedade"
           value={texto}
           onChange={(evento) => {
             definirTexto(evento.target.value)

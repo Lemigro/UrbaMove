@@ -31,7 +31,7 @@ function formatarCusto(modal: Modal, fixo: number, porKm: number) {
 }
 
 export function PaginaTransparencia() {
-  const { fatores } = useCatalogo()
+  const { fatores, corredor } = useCatalogo()
   const {
     co2GPorKm,
     kcalPorKm,
@@ -60,17 +60,31 @@ export function PaginaTransparencia() {
       <p className="kicker">Metodologia</p>
       <h1>Como o UrbaMove calcula cada viagem</h1>
       <p className="lede">
-        Indicadores de tempo, custo, CO₂ e calorias saem do trajeto e dos fatores abaixo. Horário
-        e clima ajustam o tempo; a preferência aplica pesos explícitos em tempo, custo, CO₂ e
-        risco viário para ranquear as opções. Qualquer origem/destino na RMR serve — trechos
-        citados em apresentações (ex.: Sé → Piedade) são só exemplos de uso.
+        Escopo acadêmico (APCA): corredor Catedral da Sé / Marco Zero → Igreja da Piedade. O
+        caminho mínimo usa Dijkstra no grafo do trecho (A* entra na análise de expansão de nós).
+        Tempo, custo, CO₂ e risco entram no ranking multiobjetivo.
       </p>
+
+      {corredor ? (
+        <>
+          <h2>Grafo do corredor</h2>
+          <p>
+            {corredor.descricao} Atual: <strong>{corredor.nos}</strong> nós e{' '}
+            <strong>{corredor.arestas}</strong> arestas. Algoritmo padrão:{' '}
+            <code>{corredor.algoritmoPadrao}</code>. Complexidade típica com heap binário:{' '}
+            O((V+E) log V).
+          </p>
+          <p>
+            Origem padrão: {corredor.origemPadrao.nome}. Destino padrão:{' '}
+            {corredor.destinoPadrao.nome}.
+          </p>
+        </>
+      ) : null}
 
       <h2>Fórmula de CO₂</h2>
       <p>
-        Emissão (g) = distância (km) × fator do modal (gCO₂e / km-passageiro). A distância
-        considera o traçado da via e um fator de rede, porque o percurso real não é uma linha
-        reta.
+        Emissão (g) = distância (km) × fator do modal (gCO₂e / km-passageiro). A distância do
+        corredor vem do caminho encontrado no grafo (soma das arestas).
       </p>
       <div className="table-wrap">
         <table className="table">
@@ -203,8 +217,12 @@ export function PaginaTransparencia() {
           gasolina na faixa de 170 g/km; ônibus com ocupação média na faixa de 89 g/km).
         </li>
         <li>
-          Mapa e camadas de ciclovia, metrô e ônibus da região. Distância e traçado: Routes API,
-          quando configurada; caso contrário, estimativa de percurso no servidor.
+          Grafo acadêmico do corredor Sé → Igreja da Piedade: Dijkstra para o caminho; A* com
+          heurística Haversine para comparar nós visitados (APCA).
+        </li>
+        <li>
+          Mapa e camadas de ciclovia, metrô e ônibus da região. Fallback: Routes API ou estimativa
+          simulada se o ponto não encaixar no grafo.
         </li>
         <li>
           Risco viário: histórico de sinistros de trânsito em Recife, agregado por bairro. Trechos
