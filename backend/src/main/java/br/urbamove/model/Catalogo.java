@@ -7,5 +7,6 @@ public record Catalogo(
     List<ConteudoOds> ods,
     List<CamadaMapa> camadas,
     Fatores fatores,
-    boolean googleRotas
+    boolean googleRotas,
+    Corredor corredor
 ) {}

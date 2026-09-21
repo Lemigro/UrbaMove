@@ -23,17 +23,20 @@ public class ComparadorService {
   private final GoogleRotasService googleRotas;
   private final UrbamoveProperties propriedades;
   private final RiscoViarioService riscoViario;
+  private final CorredorService corredor;
 
   public ComparadorService(
       CatalogoService catalogo,
       GoogleRotasService googleRotas,
       UrbamoveProperties propriedades,
-      RiscoViarioService riscoViario
+      RiscoViarioService riscoViario,
+      CorredorService corredor
   ) {
     this.catalogo = catalogo;
     this.googleRotas = googleRotas;
     this.propriedades = propriedades;
     this.riscoViario = riscoViario;
+    this.corredor = corredor;
   }
 
   public List<RotaComparada> comparar(Lugar origem, Lugar destino, String horario, String clima) {
@@ -121,6 +124,10 @@ public class ComparadorService {
   }
 
   private RotaComparada rotaDoModal(Modal modal, Lugar origem, Lugar destino, Contexto contexto) {
+    CorredorService.ParBusca busca = corredor.caminhosComparados(modal, origem, destino);
+    if (busca != null && busca.dijkstra().encontrado()) {
+      return rotaDoGrafo(modal, origem, destino, contexto, busca);
+    }
     if (!propriedades.googleHabilitado()) {
       return rotaSimulada(modal, origem, destino, contexto);
     }
@@ -129,7 +136,53 @@ public class ComparadorService {
       return rotaSimulada(modal, origem, destino, contexto);
     }
     int minutos = aplicarMultiplicadores(modal, google.minutos(), contexto);
-    return montarRota(modal, origem, destino, google.km(), minutos, google.trajeto(), "google", contexto);
+    return montarRota(modal, origem, destino, google.km(), minutos, google.trajeto(), "google", contexto, List.of());
+  }
+
+  private RotaComparada rotaDoGrafo(
+      Modal modal,
+      Lugar origem,
+      Lugar destino,
+      Contexto contexto,
+      CorredorService.ParBusca busca
+  ) {
+    var dijkstra = busca.dijkstra();
+    var astar = busca.astar();
+    int minutos = aplicarMultiplicadores(modal, minutosEstimados(modal, dijkstra.km()), contexto);
+    List<String> extras = new ArrayList<>();
+    extras.add(String.format(
+        "Dijkstra no corredor Sé→Piedade: caminho com %d nós; visitou %d de V=%d (E=%d). "
+            + "Complexidade com heap: O((V+E) log V).",
+        dijkstra.caminho().size(),
+        dijkstra.nosVisitados(),
+        dijkstra.nosGrafo(),
+        dijkstra.arestasGrafo()
+    ));
+    if (astar != null && astar.encontrado()) {
+      extras.add(String.format(
+          "A* (heurística Haversine admissível): visitou %d nós%s.",
+          astar.nosVisitados(),
+          astar.nosVisitados() <= dijkstra.nosVisitados()
+              ? " — tipicamente expande menos que Dijkstra"
+              : ""
+      ));
+    }
+    extras.add(String.format(
+        "Snap: %s → %s.",
+        busca.origemSnap().nome(),
+        busca.destinoSnap().nome()
+    ));
+    return montarRota(
+        modal,
+        origem,
+        destino,
+        dijkstra.km(),
+        minutos,
+        dijkstra.trajeto(),
+        "dijkstra",
+        contexto,
+        extras
+    );
   }
 
   private RotaComparada rotaSimulada(Modal modal, Lugar origem, Lugar destino, Contexto contexto) {
@@ -145,7 +198,7 @@ public class ComparadorService {
       trajeto = Geografia.trajetoCurvo(de, para, curvaturaDoModal(modal));
     }
     int minutos = aplicarMultiplicadores(modal, minutosEstimados(modal, km), contexto);
-    return montarRota(modal, origem, destino, km, minutos, trajeto, "simulacao", contexto);
+    return montarRota(modal, origem, destino, km, minutos, trajeto, "simulacao", contexto, List.of());
   }
 
   private RotaComparada montarRota(
@@ -156,10 +209,15 @@ public class ComparadorService {
       int minutos,
       List<double[]> trajeto,
       String fonte,
-      Contexto contexto
+      Contexto contexto,
+      List<String> notasExtras
   ) {
     RiscoViario risco = riscoViario.avaliar(modal, origem, destino);
-    List<String> notas = new ArrayList<>(notasDoModal(modal, origem, destino, km, fonte, contexto));
+    List<String> notas = new ArrayList<>();
+    if (notasExtras != null) {
+      notas.addAll(notasExtras);
+    }
+    notas.addAll(notasDoModal(modal, origem, destino, km, fonte, contexto));
     if (risco.resumo() != null && !risco.resumo().isBlank()) {
       notas.add(0, risco.resumo());
     }
@@ -302,6 +360,9 @@ public class ComparadorService {
     List<String> lista = new ArrayList<>();
     if ("google".equals(fonte)) {
       lista.add("Distância, tempo e traçado vêm da Routes API do Google.");
+    }
+    if ("dijkstra".equals(fonte)) {
+      lista.add("Traçado pelo grafo acadêmico do corredor (Dijkstra); pesos de aresta variam por modal.");
     }
     lista.add(notaHorario(contexto.horario()));
     if ("chuva".equals(contexto.clima())) {

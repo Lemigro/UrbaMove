@@ -30,7 +30,7 @@ export function ProvedorCatalogo({ children }: { children: ReactNode }) {
   if (!catalogo) {
     return (
       <div className="page">
-        <p className="lede">Carregando Recife, Olinda e Jaboatão…</p>
+        <p className="lede">Carregando o corredor Sé → Piedade…</p>
       </div>
     )
   }

@@ -1,6 +1,6 @@
 # UrbaMove
 
-Plataforma de mobilidade urbana sustentável alinhada à Agenda 2030 (ODS 11, 13 e 3, com apoio 7, 9 e 10). Área de atuação: **Recife, Olinda e Jaboatão dos Guararapes**.
+Plataforma de mobilidade urbana sustentável alinhada à Agenda 2030 (ODS 11, 13 e 3, com apoio 7, 9 e 10). Escopo acadêmico (APCA): corredor **Sé / Marco Zero → Igreja da Piedade**, com Dijkstra/A* no grafo do trecho.
 
 **Produção:** [https://urba-move.vercel.app](https://urba-move.vercel.app)
 
@@ -166,6 +166,7 @@ Assets em `frontend/public/`:
 
 ## Metodologia (resumo)
 
+- **Escopo APCA:** corredor **Sé / Marco Zero → Igreja da Piedade** (grafo próprio + Dijkstra; A* para métrica de expansão)
 - **CO₂ (g)** = km × fator do modal (catálogo: pe/bike/ônibus/BRT/metrô/app/elétrico/carro)
 - **Carro elétrico:** ~50 g/km (rede BR) e ~R$ 0,15/km de energia; assume carga em casa/destino
 - **Tempo (min)** = tempo base × fator de horário × fator de clima
@@ -175,7 +176,7 @@ Assets em `frontend/public/`:
   - sustentável: 0,15 / 0,15 / 0,45 / 0,25
   - rápido: 0,55 / 0,15 / 0,15 / 0,15
   - barato: 0,15 / 0,55 / 0,15 / 0,15
-- Trechos de apresentação (ex.: Sé → Piedade) são só exemplos; qualquer origem/destino na RMR serve
+- Pontos fora do corredor são rejeitados; atalho no planejador fixa Sé → Piedade
 - Detalhes na página **Metodologia** do app e em `backend/docs/UrbaMove-Documentacao.pdf`
 
 ## Documentação adicional

@@ -138,7 +138,7 @@ export function Estrutura() {
         </main>
         <footer className="foot">
           <span>UrbaMove · Agenda 2030 · ODS 11, 13 e 3</span>
-          <span>Recife, Olinda e Jaboatão dos Guararapes</span>
+          <span>Corredor Sé → Igreja da Piedade</span>
         </footer>
       </div>
     </div>

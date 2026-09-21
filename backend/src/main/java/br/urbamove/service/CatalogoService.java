@@ -19,11 +19,11 @@ import br.urbamove.model.PesosCriterio;
 public class CatalogoService {
 
   public static final Cidade CIDADE = new Cidade(
-      "Recife, Olinda e Jaboatão dos Guararapes",
-      new double[] {-8.06, -34.92},
-      11,
+      "Corredor Sé → Igreja da Piedade",
+      new double[] {-8.120, -34.895},
+      12,
       new double[] {-8.0728, -34.8954},
-      TerritorioRmr.MUNICIPIOS
+      List.of("Recife", "Jaboatão dos Guararapes")
   );
 
   private static final Map<String, Double> CO2_G_POR_KM = mapa(
@@ -90,14 +90,27 @@ public class CatalogoService {
 
   private final UrbamoveProperties propriedades;
   private final CamadasOsmService camadasOsm;
+  private final CorredorService corredor;
 
-  public CatalogoService(UrbamoveProperties propriedades, CamadasOsmService camadasOsm) {
+  public CatalogoService(
+      UrbamoveProperties propriedades,
+      CamadasOsmService camadasOsm,
+      CorredorService corredor
+  ) {
     this.propriedades = propriedades;
     this.camadasOsm = camadasOsm;
+    this.corredor = corredor;
   }
 
   public Catalogo obter() {
-    return new Catalogo(CIDADE, paginasOds(), camadasOsm.listar(), fatores(), propriedades.googleHabilitado());
+    return new Catalogo(
+        CIDADE,
+        paginasOds(),
+        camadasOsm.listar(),
+        fatores(),
+        propriedades.googleHabilitado(),
+        corredor.descricao()
+    );
   }
 
   public Fatores fatores() {
