@@ -1,14 +1,17 @@
 import { useEffect, useState } from 'react'
 import { CloudSun, Eraser, MapPin, Route } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
 import { CampoLugar } from '../componentes/CampoLugar'
 import { CartaoRota } from '../componentes/CartaoRota'
 import { MapaCidade } from '../componentes/MapaCidade'
 import { useCatalogo } from '../contexto/Catalogo'
 import { alertaErro, alertaSucesso, alertaAviso } from '../servicos/alertas'
 import { identificarPonto, obterClimaAtual, obterRotas, registrarViagem } from '../servicos/api'
+import { gravarViagemAtiva } from '../servicos/viagemAtiva'
 import type { Clima, Coordenada, HorarioDia, Lugar, Modal, PreferenciaRota, RotaComparada } from '../tipos'
 
 export function PaginaPlanejar() {
+  const navegar = useNavigate()
   const { corredor } = useCatalogo()
   const [origem, definirOrigem] = useState<Lugar | null>(corredor?.origemPadrao ?? null)
   const [destino, definirDestino] = useState<Lugar | null>(corredor?.destinoPadrao ?? null)
@@ -19,6 +22,13 @@ export function PaginaPlanejar() {
   const [modalAtivo, definirModalAtivo] = useState<Modal | null>(null)
   const [rotas, definirRotas] = useState<RotaComparada[]>([])
   const [carregandoClima, definirCarregandoClima] = useState(false)
+
+  // Garante Sé → Piedade ao abrir Planejar (e se o catálogo chegar depois).
+  useEffect(() => {
+    if (!corredor) return
+    definirOrigem((atual) => atual ?? corredor.origemPadrao)
+    definirDestino((atual) => atual ?? corredor.destinoPadrao)
+  }, [corredor])
 
   const trechoInvalido = Boolean(
     origem && destino && origem.lat === destino.lat && origem.lng === destino.lng,
@@ -79,6 +89,14 @@ export function PaginaPlanejar() {
         falha instanceof Error ? falha.message : 'Tente de novo em instantes.',
       )
     }
+  }
+
+  function comecarViagem(rota: RotaComparada) {
+    if (!origem || !destino) return
+    const viagem = { origem, destino, rota }
+    gravarViagemAtiva(viagem)
+    definirModalAtivo(rota.modal)
+    navegar('/navegar', { state: { viagem } })
   }
 
   async function aplicarClimaAtual() {
@@ -212,6 +230,7 @@ export function PaginaPlanejar() {
               selecionado={modalAtivo === rota.modal}
               aoSelecionar={() => definirModalAtivo(rota.modal)}
               aoSalvar={() => void salvarRota(rota)}
+              aoComecar={() => comecarViagem(rota)}
             />
           ))}
         </div>

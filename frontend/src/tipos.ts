@@ -186,3 +186,31 @@ export type RespostaClima = {
   codigoTempo: number
   descricao: string
 }
+
+export type NivelRisco = 'baixo' | 'medio' | 'alto'
+
+export type PropriedadesRiscoBairro = {
+  nome: string
+  nivel: NivelRisco
+  total: number
+  ativos: number
+  pedestre: number
+  ciclista: number
+  fatais: number
+  alertaAtivo: boolean
+}
+
+export type GeoJsonRisco = {
+  type: 'FeatureCollection'
+  fonte?: string
+  ano?: number
+  recorte?: string
+  features: {
+    type: 'Feature'
+    properties: PropriedadesRiscoBairro
+    geometry: {
+      type: string
+      coordinates: unknown
+    }
+  }[]
+}

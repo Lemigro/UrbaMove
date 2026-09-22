@@ -61,9 +61,24 @@ copy .env.example .env
 
 **Nunca commite** `backend/.env`.
 
+### Mapa (frontend, opcional)
+
+```bash
+cd frontend
+copy .env.example .env
+```
+
+| Variável | Obrigatória | Descrição |
+| --- | --- | --- |
+| `VITE_CARTO_API_KEY` | Não | Basemap CARTO Voyager; sem chave usa OpenStreetMap |
+
+Peça a chave em [carto.com/basemaps/apikey](https://carto.com/basemaps/apikey/). Reinicie o Vite após editar o `.env`. No Vercel, cadastre a mesma variável e faça redeploy.
+
+**Nunca commite** `frontend/.env`.
+
 ### Google Routes (opcional)
 
-A chave fica **só no backend**. O mapa continua no OpenStreetMap; o Google entra só para distância, tempo e o traçado da via.
+A chave fica **só no backend**. O fundo do mapa usa CARTO (com chave) ou OpenStreetMap; o Google entra só para distância, tempo e o traçado da via.
 
 1. Crie um projeto no [Google Cloud Console](https://console.cloud.google.com/).
 2. Ative a **Routes API**.

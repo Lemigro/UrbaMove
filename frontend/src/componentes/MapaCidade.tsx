@@ -1,5 +1,5 @@
-import { divIcon } from 'leaflet'
-import { Fragment, useEffect, useState } from 'react'
+import { divIcon, type PathOptions } from 'leaflet'
+import { Fragment, useEffect, useMemo, useState } from 'react'
 import {
   MapContainer,
   Marker,
@@ -7,11 +7,12 @@ import {
   Popup,
   TileLayer,
   CircleMarker,
+  GeoJSON,
   useMap,
   useMapEvents,
 } from 'react-leaflet'
 import { useCatalogo } from '../contexto/Catalogo'
-import type { Coordenada, Modal } from '../tipos'
+import type { Coordenada, GeoJsonRisco, Modal, NivelRisco } from '../tipos'
 import { COR_MODAL } from '../tipos'
 
 function pino(cor: string) {
@@ -26,6 +27,30 @@ function pino(cor: string) {
 
 const PINO_ORIGEM = pino('#123a63')
 const PINO_DESTINO = pino('#0e8f86')
+const PINO_USUARIO = pino('#e67e22')
+
+const COR_RISCO: Record<NivelRisco, string> = {
+  baixo: '#1f9d55',
+  medio: '#d4a017',
+  alto: '#c0392b',
+}
+
+const CARTO_KEY = (import.meta.env.VITE_CARTO_API_KEY as string | undefined)?.trim()
+const TILE_CARTO =
+  'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png'
+const TILE_OSM = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
+
+const camadaBase = CARTO_KEY
+  ? {
+      url: `${TILE_CARTO}?key=${encodeURIComponent(CARTO_KEY)}`,
+      attribution:
+        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+    }
+  : {
+      url: TILE_OSM,
+      attribution:
+        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    }
 
 export type Sobreposicao = {
   id: string
@@ -43,7 +68,50 @@ type PropriedadesMapa = {
   rotas?: { modal: Modal; trajeto: Coordenada[] }[]
   modalAtivo?: Modal | null
   sobreposicoes?: Sobreposicao[]
+  riscoMapa?: GeoJsonRisco | null
+  posicaoUsuario?: Coordenada | null
+  seguirUsuario?: boolean
   aoClicar?: (coordenada: Coordenada) => void
+}
+
+function estiloRisco(nivel: NivelRisco | undefined): PathOptions {
+  const cor = COR_RISCO[nivel ?? 'medio'] ?? COR_RISCO.medio
+  return {
+    color: cor,
+    weight: 1,
+    opacity: 0.85,
+    fillColor: cor,
+    fillOpacity: 0.38,
+  }
+}
+
+function CamadaRisco({ dados }: { dados: GeoJsonRisco }) {
+  const data = useMemo(() => dados as unknown as GeoJSON.FeatureCollection, [dados])
+  return (
+    <GeoJSON
+      key={`risco-${dados.features.length}`}
+      data={data}
+      style={(feature) =>
+        estiloRisco((feature?.properties as { nivel?: NivelRisco } | null)?.nivel)
+      }
+      onEachFeature={(feature, layer) => {
+        const p = (feature.properties ?? {}) as {
+          nome?: string
+          nivel?: string
+          total?: number
+          pedestre?: number
+          ciclista?: number
+          alertaAtivo?: boolean
+        }
+        const alerta = p.alertaAtivo ? '<br/>Alerta para modos ativos (pé/bike).' : ''
+        layer.bindPopup(
+          `<strong>${p.nome ?? 'Bairro'}</strong><br/>` +
+            `Risco: ${p.nivel ?? '—'} · ${p.total ?? 0} sinistros (2024)<br/>` +
+            `Pedestre: ${p.pedestre ?? 0} · Ciclista: ${p.ciclista ?? 0}${alerta}`,
+        )
+      }}
+    />
+  )
 }
 
 function AjustarVisao({ empacotado }: { empacotado: string }) {
@@ -96,6 +164,21 @@ function CliqueNoMapa({ aoClicar }: { aoClicar: (coordenada: Coordenada) => void
   return null
 }
 
+function SeguirUsuario({
+  posicao,
+  ativo,
+}: {
+  posicao: Coordenada | null | undefined
+  ativo: boolean
+}) {
+  const mapa = useMap()
+  useEffect(() => {
+    if (!ativo || !posicao) return
+    mapa.panTo(posicao, { animate: true })
+  }, [mapa, posicao, ativo])
+  return null
+}
+
 export function MapaCidade({
   origem,
   destino,
@@ -104,6 +187,9 @@ export function MapaCidade({
   rotas = [],
   modalAtivo = null,
   sobreposicoes = [],
+  riscoMapa = null,
+  posicaoUsuario = null,
+  seguirUsuario = false,
   aoClicar,
 }: PropriedadesMapa) {
   const { cidade } = useCatalogo()
@@ -111,6 +197,7 @@ export function MapaCidade({
   if (origem) limites.push(origem)
   if (destino) limites.push(destino)
   for (const rota of rotas) limites.push(...rota.trajeto)
+  if (posicaoUsuario && !seguirUsuario) limites.push(posicaoUsuario)
 
   return (
     <MapContainer
@@ -120,12 +207,11 @@ export function MapaCidade({
       scrollWheelZoom
       preferCanvas
     >
-      <TileLayer
-        attribution='&copy; OpenStreetMap &copy; <a href="https://carto.com/attributions">CARTO</a>'
-        url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
-      />
+      <TileLayer attribution={camadaBase.attribution} url={camadaBase.url} />
       <AjustarVisao empacotado={JSON.stringify(limites)} />
+      <SeguirUsuario posicao={posicaoUsuario} ativo={seguirUsuario} />
       {aoClicar ? <CliqueNoMapa aoClicar={aoClicar} /> : null}
+      {riscoMapa ? <CamadaRisco dados={riscoMapa} /> : null}
       {sobreposicoes.map((camada) => (
         <Fragment key={camada.id}>
           {(camada.trajetos ?? []).map((linha, indice) => (
@@ -160,6 +246,11 @@ export function MapaCidade({
       {destino ? (
         <Marker position={destino} icon={PINO_DESTINO}>
           <Popup>{nomeDestino ?? 'Destino'}</Popup>
+        </Marker>
+      ) : null}
+      {posicaoUsuario ? (
+        <Marker position={posicaoUsuario} icon={PINO_USUARIO}>
+          <Popup>Você está aqui</Popup>
         </Marker>
       ) : null}
     </MapContainer>

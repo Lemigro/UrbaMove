@@ -13,8 +13,10 @@ dist-ssr
 *.local
 backend/dados-locais
 backend/.env
+frontend/.env
 backend/target
 backend/docs/
+backend/scripts/bairros-do-recife.geojson
 
 # Editor directories and files
 .vscode/*

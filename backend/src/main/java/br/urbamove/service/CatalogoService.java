@@ -43,9 +43,9 @@ public class CatalogoService {
     Map<String, CustoModal> custos = new LinkedHashMap<>();
     custos.put("pe", new CustoModal(0, 0));
     custos.put("bicicleta", new CustoModal(0, 0));
-    custos.put("coletivo", new CustoModal(5, 0));
-    custos.put("brt", new CustoModal(5, 0));
-    custos.put("metro", new CustoModal(5, 0));
+    custos.put("coletivo", new CustoModal(4.50, 0));
+    custos.put("brt", new CustoModal(4.50, 0));
+    custos.put("metro", new CustoModal(4.50, 0));
     custos.put("aplicativo", new CustoModal(7.5, 1.6));
     // ~0,16 kWh/km × ~R$ 0,95/kWh (tarifa residencial aproximada RMR)
     custos.put("eletrico", new CustoModal(0, 0.15));

@@ -1,6 +1,7 @@
 import type {
   Catalogo,
   Clima,
+  GeoJsonRisco,
   HorarioDia,
   Lugar,
   Modal,
@@ -26,6 +27,10 @@ async function pedirJson<T>(caminho: string, opcoes?: RequestInit): Promise<T> {
     throw new Error(corpo.erro ?? `Falha na API (${resposta.status}).`)
   }
   return corpo
+}
+
+export function obterRiscoMapa(): Promise<GeoJsonRisco> {
+  return pedirJson<GeoJsonRisco>('/api/risco-mapa')
 }
 
 export function obterCatalogo(): Promise<Catalogo> {

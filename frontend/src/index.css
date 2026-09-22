@@ -592,6 +592,40 @@ select, input[type='number'], input[type='text'], input[type='email'] {
   font-size: 0.85rem;
 }
 .route .ghost { width: calc(100% - 2rem); margin: 0 1rem 1rem; }
+.route-acoes {
+  display: grid;
+  gap: 0.45rem;
+  padding: 0 1rem 1rem;
+}
+.route-acoes .btn,
+.route-acoes .ghost {
+  width: 100%;
+  margin: 0;
+}
+.navegar-painel .navegar-status {
+  margin: 1rem 0;
+  padding: 1rem 1.1rem;
+}
+.navegar-status .fonte-rota,
+.navegar-status .alerta-risco,
+.navegar-chegou {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 0 0.75rem;
+}
+.navegar-acoes {
+  display: grid;
+  gap: 0.55rem;
+}
+.navegar-seguir {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.92rem;
+  color: var(--muted);
+  cursor: pointer;
+}
 .warn { color: var(--warn); }
 .ok { color: var(--ok); }
 

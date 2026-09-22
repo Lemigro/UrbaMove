@@ -1,7 +1,10 @@
-import { Bike, Bus, TrainFront } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { Bike, Bus, ShieldAlert, TrainFront } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
 import { MapaCidade } from '../componentes/MapaCidade'
 import { useCatalogo } from '../contexto/Catalogo'
+import { alertaErro } from '../servicos/alertas'
+import { obterRiscoMapa } from '../servicos/api'
+import type { GeoJsonRisco } from '../tipos'
 
 const CORES = {
   bicicleta: '#1d6fd6',
@@ -14,20 +17,38 @@ export function PaginaExplorar() {
   const [mostrarBicicleta, definirMostrarBicicleta] = useState(true)
   const [mostrarMetro, definirMostrarMetro] = useState(true)
   const [mostrarOnibus, definirMostrarOnibus] = useState(false)
+  const [mostrarSeguranca, definirMostrarSeguranca] = useState(true)
+  const [riscoMapa, definirRiscoMapa] = useState<GeoJsonRisco | null>(null)
+
+  useEffect(() => {
+    let ativo = true
+    obterRiscoMapa()
+      .then((dados) => {
+        if (ativo) definirRiscoMapa(dados)
+      })
+      .catch((falha: Error) => {
+        if (ativo) void alertaErro('Camada de segurança', falha.message)
+      })
+    return () => {
+      ativo = false
+    }
+  }, [])
 
   const sobreposicoes = useMemo(
     () =>
-      camadas.filter((camada) => {
-        if (camada.tipo === 'bicicleta') return mostrarBicicleta
-        if (camada.tipo === 'metro') return mostrarMetro
-        return mostrarOnibus
-      }).map((camada) => ({
-        id: camada.id,
-        cor: CORES[camada.tipo],
-        tipo: camada.tipo,
-        trajetos: camada.trajetos,
-        pontos: camada.pontos,
-      })),
+      camadas
+        .filter((camada) => {
+          if (camada.tipo === 'bicicleta') return mostrarBicicleta
+          if (camada.tipo === 'metro') return mostrarMetro
+          return mostrarOnibus
+        })
+        .map((camada) => ({
+          id: camada.id,
+          cor: CORES[camada.tipo],
+          tipo: camada.tipo,
+          trajetos: camada.trajetos,
+          pontos: camada.pontos,
+        })),
     [camadas, mostrarBicicleta, mostrarMetro, mostrarOnibus],
   )
 
@@ -35,13 +56,22 @@ export function PaginaExplorar() {
     <div className="page split">
       <section>
         <p className="kicker">Explorar a cidade</p>
-        <h1>Infraestrutura da região</h1>
+        <h1>Infraestrutura e segurança</h1>
         <p className="lede">
-          Visualize ciclovias, eixos de metrô e pontos de ônibus em Recife, Olinda e Jaboatão
-          dos Guararapes para planejar deslocamentos mais seguros e sustentáveis.
+          Ciclovias, metrô e ônibus da região, mais o mapa de risco viário de Recife (histórico de
+          sinistros — ODS 3.6). Clique num bairro colorido para ver o detalhe.
         </p>
         <fieldset className="layers">
           <legend>Camadas</legend>
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={mostrarSeguranca}
+              onChange={(evento) => definirMostrarSeguranca(evento.target.checked)}
+            />
+            <ShieldAlert size={16} aria-hidden="true" />
+            Segurança viária (Recife)
+          </label>
           <label className="check">
             <input
               type="checkbox"
@@ -70,6 +100,11 @@ export function PaginaExplorar() {
             Pontos de ônibus
           </label>
         </fieldset>
+        {mostrarSeguranca ? (
+          <p className="hint">
+            Verde = risco baixo · amarelo = médio · vermelho = alto (sinistros 2024). Só Recife.
+          </p>
+        ) : null}
         {mostrarOnibus ? (
           <p className="hint">Aproxime o mapa (zoom 14+) para ver as paradas.</p>
         ) : null}
@@ -80,10 +115,21 @@ export function PaginaExplorar() {
               <span>{camada.detalhe}</span>
             </li>
           ))}
+          <li>
+            <strong>Segurança viária</strong>
+            <span>
+              {riscoMapa
+                ? `${riscoMapa.features.length} bairros · ${riscoMapa.fonte ?? 'CTTU Recife'}`
+                : 'Carregando histórico de sinistros…'}
+            </span>
+          </li>
         </ul>
       </section>
-      <aside className="atlas">
-        <MapaCidade sobreposicoes={sobreposicoes} />
+      <aside className="atlas" aria-label="Mapa da infraestrutura">
+        <MapaCidade
+          sobreposicoes={sobreposicoes}
+          riscoMapa={mostrarSeguranca ? riscoMapa : null}
+        />
       </aside>
     </div>
   )

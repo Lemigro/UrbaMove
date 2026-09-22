@@ -1,4 +1,4 @@
-import { BookmarkPlus, Cloud, Flame, Ruler, ShieldAlert, Timer, Wallet } from 'lucide-react'
+import { BookmarkPlus, Cloud, Flame, Navigation, Ruler, ShieldAlert, Timer, Wallet } from 'lucide-react'
 import { DistintivoOds } from './DistintivoOds'
 import { formatarBrl, formatarKg, formatarMinutos } from '../utilitarios/formatacao'
 import type { RotaComparada } from '../tipos'
@@ -8,9 +8,16 @@ type PropriedadesCartao = {
   selecionado: boolean
   aoSelecionar: () => void
   aoSalvar: () => void
+  aoComecar: () => void
 }
 
-export function CartaoRota({ rota, selecionado, aoSelecionar, aoSalvar }: PropriedadesCartao) {
+export function CartaoRota({
+  rota,
+  selecionado,
+  aoSelecionar,
+  aoSalvar,
+  aoComecar,
+}: PropriedadesCartao) {
   return (
     <article className={selecionado ? 'card route selected' : 'card route'}>
       <button type="button" className="card-hit" onClick={aoSelecionar} aria-pressed={selecionado}>
@@ -77,10 +84,16 @@ export function CartaoRota({ rota, selecionado, aoSelecionar, aoSalvar }: Propri
           ))}
         </ul>
       ) : null}
-      <button type="button" className="ghost" onClick={aoSalvar}>
-        <BookmarkPlus size={16} aria-hidden="true" />
-        Salvar esta viagem na semana
-      </button>
+      <div className="route-acoes">
+        <button type="button" className="btn" onClick={aoComecar}>
+          <Navigation size={16} aria-hidden="true" />
+          Começar viagem
+        </button>
+        <button type="button" className="ghost" onClick={aoSalvar}>
+          <BookmarkPlus size={16} aria-hidden="true" />
+          Salvar na semana
+        </button>
+      </div>
     </article>
   )
 }
