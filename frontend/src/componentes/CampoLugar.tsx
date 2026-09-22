@@ -16,6 +16,8 @@ export function CampoLugar({ rotulo, valor, aoEscolher, ativo = false, aoFocar }
   const [texto, definirTexto] = useState(valor?.nome ?? '')
   const [sugestoes, definirSugestoes] = useState<Lugar[]>([])
   const [aberto, definirAberto] = useState(false)
+  const [erroBusca, definirErroBusca] = useState<string | null>(null)
+  const [buscando, definirBuscando] = useState(false)
 
   useEffect(() => {
     definirTexto(valor?.nome ?? '')
@@ -25,23 +27,41 @@ export function CampoLugar({ rotulo, valor, aoEscolher, ativo = false, aoFocar }
     const termo = texto.trim()
     if (valor && termo === valor.nome) {
       definirSugestoes([])
+      definirErroBusca(null)
+      definirBuscando(false)
       return
     }
     if (termo.length < 3) {
       definirSugestoes([])
+      definirErroBusca(null)
+      definirBuscando(false)
       return
     }
     let ativoBusca = true
+    definirBuscando(true)
     const espera = window.setTimeout(() => {
       buscarLugares(termo)
         .then((resposta) => {
-          if (ativoBusca) {
-            definirSugestoes(resposta.lugares)
-            definirAberto(true)
-          }
+          if (!ativoBusca) return
+          definirSugestoes(resposta.lugares)
+          definirErroBusca(
+            resposta.lugares.length === 0
+              ? 'Nenhum endereço no corredor Sé → Piedade para esse termo.'
+              : null,
+          )
+          definirAberto(true)
+          definirBuscando(false)
         })
-        .catch(() => {
-          if (ativoBusca) definirSugestoes([])
+        .catch((falha: Error) => {
+          if (!ativoBusca) return
+          definirSugestoes([])
+          definirErroBusca(
+            falha.message.includes('Failed to fetch') || falha.message.includes('Network')
+              ? 'API indisponível. Confira se o backend está rodando na porta 3333.'
+              : falha.message || 'Não foi possível buscar o endereço.',
+          )
+          definirAberto(true)
+          definirBuscando(false)
         })
     }, 400)
     return () => {
@@ -76,6 +96,7 @@ export function CampoLugar({ rotulo, valor, aoEscolher, ativo = false, aoFocar }
               aoEscolher(null)
               definirTexto('')
               definirSugestoes([])
+              definirErroBusca(null)
               definirAberto(false)
             }}
           >
@@ -93,6 +114,7 @@ export function CampoLugar({ rotulo, valor, aoEscolher, ativo = false, aoFocar }
                   aoEscolher(lugar)
                   definirTexto(lugar.nome)
                   definirSugestoes([])
+                  definirErroBusca(null)
                   definirAberto(false)
                 }}
               >
@@ -107,6 +129,11 @@ export function CampoLugar({ rotulo, valor, aoEscolher, ativo = false, aoFocar }
             </li>
           ))}
         </ul>
+      ) : null}
+      {aberto && sugestoes.length === 0 && (erroBusca || buscando) ? (
+        <p className="campo-lugar-vazio" role="status">
+          {buscando ? 'Buscando…' : erroBusca}
+        </p>
       ) : null}
     </label>
   )

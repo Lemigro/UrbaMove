@@ -486,6 +486,15 @@ a:hover { color: var(--teal); }
   font-size: 0.8rem;
   color: var(--muted);
 }
+.campo-lugar-vazio {
+  margin: 0.35rem 0 0;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
 .map-cap { font-size: 0.82rem; color: var(--muted); }
 
 .plan-form, .layers {

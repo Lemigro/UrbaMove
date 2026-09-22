@@ -1,6 +1,11 @@
 package br.urbamove.service;
 
+import java.text.Normalizer;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpStatus;
@@ -14,6 +19,8 @@ import com.fasterxml.jackson.databind.PropertyNamingStrategies;
 import com.fasterxml.jackson.databind.annotation.JsonNaming;
 
 import br.urbamove.controller.ApiException;
+import br.urbamove.grafo.GrafoCorredorSePiedade;
+import br.urbamove.grafo.NoGrafo;
 import br.urbamove.model.Lugar;
 
 @Service
@@ -24,9 +31,11 @@ public class NominatimService {
       new ParameterizedTypeReference<>() {};
 
   private final RestClient restClient;
+  private final CorredorService corredor;
 
-  public NominatimService(RestClient restClient) {
+  public NominatimService(RestClient restClient, CorredorService corredor) {
     this.restClient = restClient;
+    this.corredor = corredor;
   }
 
   public List<Lugar> buscar(String consulta) {
@@ -35,14 +44,69 @@ public class NominatimService {
       return List.of();
     }
 
+    Map<String, Lugar> porId = new LinkedHashMap<>();
+    for (Lugar local : buscarNosDoGrafo(termo)) {
+      porId.put(local.id(), local);
+    }
+
+    try {
+      for (Lugar lugar : buscarNominatim(termo, true)) {
+        porId.putIfAbsent(localChave(lugar), lugar);
+      }
+      if (porId.size() < 2) {
+        for (Lugar lugar : buscarNominatim(termo, false)) {
+          if (!corredor.grafo().dentroDoCorredor(lugar.lat(), lugar.lng())) {
+            continue;
+          }
+          porId.putIfAbsent(localChave(lugar), lugar);
+        }
+      }
+    } catch (ApiException erro) {
+      if (porId.isEmpty()) {
+        throw erro;
+      }
+    }
+
+    return porId.values().stream().limit(8).toList();
+  }
+
+  private List<Lugar> buscarNosDoGrafo(String termo) {
+    String alvo = normalizar(termo);
+    List<Lugar> achados = new ArrayList<>();
+    GrafoCorredorSePiedade grafo = corredor.grafo();
+    for (NoGrafo no : grafo.nos()) {
+      if (!nomeDoNoCombina(alvo, no)) {
+        continue;
+      }
+      String cidade = no.lat() < -8.16 ? "Jaboatão dos Guararapes" : "Recife";
+      achados.add(new Lugar(no.id(), no.nome(), no.nome(), cidade, no.lat(), no.lng(), null, null));
+    }
+    return achados;
+  }
+
+  private static boolean nomeDoNoCombina(String alvo, NoGrafo no) {
+    String nome = normalizar(no.nome());
+    if (nome.contains(alvo) || alvo.contains(nome)) {
+      return true;
+    }
+    for (String pedaco : nome.split("[/\\\\-]+|\\s+")) {
+      if (pedaco.length() >= 3 && (alvo.contains(pedaco) || pedaco.contains(alvo))) {
+        return true;
+      }
+    }
+    return (alvo.equals("se") || alvo.contains("catedral") || alvo.contains("marco zero"))
+        && no.id().equals(GrafoCorredorSePiedade.ID_SE);
+  }
+
+  private List<Lugar> buscarNominatim(String termo, boolean bounded) {
     var uri = UriComponentsBuilder.fromUriString("https://nominatim.openstreetmap.org/search")
         .queryParam("q", termo)
         .queryParam("format", "json")
         .queryParam("addressdetails", "1")
         .queryParam("limit", "12")
         .queryParam("countrycodes", "br")
-        .queryParam("viewbox", br.urbamove.grafo.GrafoCorredorSePiedade.VIEWBOX)
-        .queryParam("bounded", "1")
+        .queryParam("viewbox", GrafoCorredorSePiedade.VIEWBOX)
+        .queryParam("bounded", bounded ? "1" : "0")
         .build()
         .encode()
         .toUri();
@@ -52,6 +116,7 @@ public class NominatimService {
           .uri(uri)
           .header("User-Agent", USER_AGENT)
           .header("Accept", "application/json")
+          .header("Accept-Language", "pt-BR")
           .retrieve()
           .onStatus(status -> status.isError(), (pedido, resposta) -> {
             throw new ApiException(HttpStatus.BAD_GATEWAY, "Não foi possível buscar o endereço.");
@@ -62,8 +127,7 @@ public class NominatimService {
       }
       return lista.stream()
           .map(this::paraLugar)
-          .filter(lugar -> lugar.cidade() != null && !lugar.cidade().isBlank())
-          .limit(6)
+          .filter(lugar -> corredor.grafo().dentroDoCorredor(lugar.lat(), lugar.lng()))
           .toList();
     } catch (ApiException erro) {
       throw erro;
@@ -87,6 +151,7 @@ public class NominatimService {
           .uri(uri)
           .header("User-Agent", USER_AGENT)
           .header("Accept", "application/json")
+          .header("Accept-Language", "pt-BR")
           .retrieve()
           .onStatus(status -> status.isError(), (pedido, resposta) -> {
             throw new ApiException(HttpStatus.BAD_GATEWAY, "Não foi possível identificar o ponto no mapa.");
@@ -119,6 +184,16 @@ public class NominatimService {
     }
   }
 
+  private static String localChave(Lugar lugar) {
+    return "%.5f:%.5f".formatted(lugar.lat(), lugar.lng());
+  }
+
+  private static String normalizar(String texto) {
+    String semAcento = Normalizer.normalize(texto, Normalizer.Form.NFD)
+        .replaceAll("\\p{M}+", "");
+    return semAcento.toLowerCase(Locale.ROOT).trim();
+  }
+
   private Lugar paraLugar(ResultadoNominatim item) {
     Endereco endereco = item.address();
     String rua = endereco == null ? null : endereco.road();
@@ -143,6 +218,10 @@ public class NominatimService {
         endereco == null ? null : endereco.cityDistrict(),
         item.displayName()
     );
+    if (municipio == null || municipio.isBlank()) {
+      double lat = Double.parseDouble(item.lat());
+      municipio = lat < -8.16 ? "Jaboatão dos Guararapes" : "Recife";
+    }
     String nome;
     if (rua != null && !rua.isBlank()) {
       nome = bairro.isBlank() ? rua : rua + " — " + bairro;
@@ -155,7 +234,7 @@ public class NominatimService {
         "osm-" + item.placeId(),
         nome,
         bairro,
-        municipio == null ? "" : municipio,
+        municipio,
         Double.parseDouble(item.lat()),
         Double.parseDouble(item.lon()),
         null,
