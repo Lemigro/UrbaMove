@@ -88,7 +88,7 @@ public final class GrafoCorredorSePiedade {
 
   private void montar() {
     // Espinha litorânea (Av. Boa Viagem / orla)
-    addNo(ID_SE, "Catedral da Sé / Marco Zero", -8.0630, -34.8711);
+    addNo(ID_SE, "Catedral da Sé", -8.0630, -34.8711);
     addNo("cais", "Cais do Apolo", -8.0615, -34.8745);
     addNo("pina_n", "Pina (norte)", -8.0855, -34.8820);
     addNo("pina", "Pina", -8.0950, -34.8865);

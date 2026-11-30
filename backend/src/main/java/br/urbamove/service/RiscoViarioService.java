@@ -137,13 +137,13 @@ public class RiscoViarioService {
           + recorte;
     }
     if ("alto".equals(nivel)) {
-      return "Corredor com volume elevado de sinistros de trânsito em " + nomes
-          + ". Use com atenção, sobretudo a pé ou de bicicleta.";
+      return "Atenção: histórico alto de acidentes em " + nomes
+          + " — sobretudo a pé ou de bicicleta.";
     }
     if ("medio".equals(nivel)) {
-      return "Volume intermediário de sinistros de trânsito em " + nomes + ".";
+      return "Risco médio de trânsito em " + nomes + " (histórico de acidentes).";
     }
-    return "Poucos sinistros registrados em " + nomes + ".";
+    return "Poucos acidentes registrados em " + nomes + " neste recorte.";
   }
 
   private String titulo(String nome) {

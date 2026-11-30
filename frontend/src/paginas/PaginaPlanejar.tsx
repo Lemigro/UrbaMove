@@ -22,6 +22,7 @@ export function PaginaPlanejar() {
   const [modalAtivo, definirModalAtivo] = useState<Modal | null>(null)
   const [rotas, definirRotas] = useState<RotaComparada[]>([])
   const [carregandoClima, definirCarregandoClima] = useState(false)
+  const [calculando, definirCalculando] = useState(false)
 
   // Garante Sé → Piedade ao abrir Planejar (e se o catálogo chegar depois).
   useEffect(() => {
@@ -40,26 +41,22 @@ export function PaginaPlanejar() {
     }
   }, [trechoInvalido])
 
-  useEffect(() => {
-    if (!origem || !destino || (origem.lat === destino.lat && origem.lng === destino.lng)) {
+  async function calcularRotas() {
+    if (!origem || !destino || trechoInvalido) return
+    definirCalculando(true)
+    try {
+      const resposta = await obterRotas(origem, destino, { horario, clima, preferencia })
+      definirRotas(resposta.rotas)
+    } catch (falha) {
       definirRotas([])
-      return
+      void alertaErro(
+        'Não foi possível comparar as rotas',
+        falha instanceof Error ? falha.message : 'Tente de novo em instantes.',
+      )
+    } finally {
+      definirCalculando(false)
     }
-    let ativo = true
-    obterRotas(origem, destino, { horario, clima, preferencia })
-      .then((resposta) => {
-        if (ativo) definirRotas(resposta.rotas)
-      })
-      .catch((falha: Error) => {
-        if (ativo) {
-          definirRotas([])
-          void alertaErro('Não foi possível comparar as rotas', falha.message)
-        }
-      })
-    return () => {
-      ativo = false
-    }
-  }, [origem, destino, horario, clima, preferencia])
+  }
 
   async function marcarNoMapa(coordenada: Coordenada) {
     try {
@@ -133,7 +130,7 @@ export function PaginaPlanejar() {
         <p className="kicker">Planejar viagem · APCA</p>
         <h1>Compare os modos no corredor Sé → Piedade</h1>
         <p className="lede">
-          Escopo acadêmico: Catedral da Sé / Marco Zero até a Igreja da Piedade. O trajeto sai de
+          Escopo acadêmico: Catedral da Sé até a Igreja da Piedade. O trajeto sai de
           Dijkstra (e A* para métrica de expansão) sobre o grafo do corredor. Horário, clima e
           preferência ajustam o ranking multiobjetivo.
         </p>
@@ -195,6 +192,15 @@ export function PaginaPlanejar() {
           </div>
           <button
             type="button"
+            className="btn"
+            disabled={!origem || !destino || trechoInvalido || calculando}
+            onClick={() => void calcularRotas()}
+          >
+            <Route size={16} aria-hidden="true" />
+            {calculando ? 'Calculando…' : 'Calcular rota'}
+          </button>
+          <button
+            type="button"
             className="btn quiet"
             disabled={carregandoClima}
             onClick={() => void aplicarClimaAtual()}
@@ -209,6 +215,7 @@ export function PaginaPlanejar() {
             onClick={() => {
               definirOrigem(null)
               definirDestino(null)
+              definirRotas([])
               definirModalAtivo(null)
               definirAlvoClique('origem')
             }}

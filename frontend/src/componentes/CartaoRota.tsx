@@ -11,6 +11,13 @@ type PropriedadesCartao = {
   aoComecar: () => void
 }
 
+function rotuloFonte(fonte: RotaComparada['fonte']): string | null {
+  if (fonte === 'google') return 'Traçado: Google Routes'
+  if (fonte === 'dijkstra') return 'Traçado: grafo do corredor'
+  if (fonte === 'simulacao') return 'Traçado: estimativa'
+  return null
+}
+
 export function CartaoRota({
   rota,
   selecionado,
@@ -18,6 +25,9 @@ export function CartaoRota({
   aoSalvar,
   aoComecar,
 }: PropriedadesCartao) {
+  const fonte = rotuloFonte(rota.fonte)
+  const notas = rota.notas.slice(0, 4)
+
   return (
     <article className={selecionado ? 'card route selected' : 'card route'}>
       <button type="button" className="card-hit" onClick={aoSelecionar} aria-pressed={selecionado}>
@@ -29,19 +39,21 @@ export function CartaoRota({
           </strong>
         </header>
         {rota.pontuacao != null ? (
-          <p className="fonte-rota">Score multiobjetivo: {rota.pontuacao.toFixed(3)}</p>
+          <p className="fonte-rota">
+            Pontuação {rota.pontuacao.toFixed(3).replace('.', ',')} — quanto menor, melhor nesta
+            preferência
+          </p>
         ) : null}
-        {rota.fonte === 'google' ? <p className="fonte-rota">Google Routes</p> : null}
-        {rota.fonte === 'dijkstra' ? <p className="fonte-rota">Grafo · Dijkstra</p> : null}
+        {fonte ? <p className="fonte-rota">{fonte}</p> : null}
         {rota.riscoViario?.inviavel ? (
           <p className="alerta-risco">
             <ShieldAlert size={16} aria-hidden="true" />
-            Pouco recomendável neste trecho (histórico de sinistros)
+            Pouco recomendável neste trecho (histórico de acidentes)
           </p>
         ) : rota.riscoViario?.nivel === 'alto' ? (
           <p className="alerta-risco suave">
             <ShieldAlert size={16} aria-hidden="true" />
-            Corredor com volume elevado de sinistros
+            Corredor com muitos acidentes no histórico
           </p>
         ) : null}
         <dl className="metrics">
@@ -77,9 +89,9 @@ export function CartaoRota({
           {rota.acessivel ? <span className="ods ods10">rota acessível</span> : null}
         </div>
       </button>
-      {rota.notas.length > 0 ? (
+      {notas.length > 0 ? (
         <ul className="notes">
-          {rota.notas.map((nota) => (
+          {notas.map((nota) => (
             <li key={nota}>{nota}</li>
           ))}
         </ul>

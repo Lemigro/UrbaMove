@@ -86,12 +86,7 @@ public class ComparadorService {
         + pesos.risco() * nRisco;
     score = Math.round(score * 1000.0) / 1000.0;
 
-    List<String> notas = new ArrayList<>(rota.notas());
-    notas.add(0, String.format(
-        "Score multiobjetivo %.3f (pesos tempo=%.2f custo=%.2f CO₂=%.2f risco=%.2f).",
-        score, pesos.tempo(), pesos.custo(), pesos.co2(), pesos.risco()
-    ));
-
+    // Score fica só no campo pontuacao — o card do front explica em linguagem simples.
     return new RotaComparada(
         rota.modal(),
         rota.rotulo(),
@@ -102,7 +97,7 @@ public class ComparadorService {
         rota.calorias(),
         rota.trajeto(),
         rota.selos(),
-        List.copyOf(notas),
+        rota.notas(),
         rota.acessivel(),
         rota.fonte(),
         rota.riscoViario(),
@@ -151,27 +146,18 @@ public class ComparadorService {
     int minutos = aplicarMultiplicadores(modal, minutosEstimados(modal, dijkstra.km()), contexto);
     List<String> extras = new ArrayList<>();
     extras.add(String.format(
-        "Dijkstra no corredor Sé→Piedade: caminho com %d nós; visitou %d de V=%d (E=%d). "
-            + "Complexidade com heap: O((V+E) log V).",
+        "Caminho no grafo do corredor: %d pontos (%s → %s).",
         dijkstra.caminho().size(),
-        dijkstra.nosVisitados(),
-        dijkstra.nosGrafo(),
-        dijkstra.arestasGrafo()
-    ));
-    if (astar != null && astar.encontrado()) {
-      extras.add(String.format(
-          "A* (heurística Haversine admissível): visitou %d nós%s.",
-          astar.nosVisitados(),
-          astar.nosVisitados() <= dijkstra.nosVisitados()
-              ? " — tipicamente expande menos que Dijkstra"
-              : ""
-      ));
-    }
-    extras.add(String.format(
-        "Snap: %s → %s.",
         busca.origemSnap().nome(),
         busca.destinoSnap().nome()
     ));
+    if (astar != null && astar.encontrado()) {
+      extras.add(String.format(
+          "Comparativo acadêmico: A* explorou %d nós; Dijkstra explorou %d.",
+          astar.nosVisitados(),
+          dijkstra.nosVisitados()
+      ));
+    }
     return montarRota(
         modal,
         origem,
@@ -358,63 +344,68 @@ public class ComparadorService {
       Contexto contexto
   ) {
     List<String> lista = new ArrayList<>();
-    if ("google".equals(fonte)) {
-      lista.add("Distância, tempo e traçado vêm da Routes API do Google.");
+    String horario = notaHorarioParaModal(modal, contexto.horario());
+    if (horario != null) {
+      lista.add(horario);
     }
-    if ("dijkstra".equals(fonte)) {
-      lista.add("Traçado pelo grafo acadêmico do corredor (Dijkstra); pesos de aresta variam por modal.");
+    if ("chuva".equals(contexto.clima()) && (modal.ehAtivo() || modal.ehTransitoPublico())) {
+      lista.add(
+          modal.ehAtivo()
+              ? "Com chuva, o tempo a pé ou de bike sobe — vale comparar com o coletivo."
+              : "Com chuva, o tempo do coletivo pode subir um pouco."
+      );
     }
-    lista.add(notaHorario(contexto.horario()));
-    if ("chuva".equals(contexto.clima())) {
-      lista.add("Clima com chuva: tempo ajustado; a pé e bicicleta perdem atratividade.");
-    }
-    if ("calor".equals(contexto.clima())) {
-      lista.add("Calor elevado: deslocamento ativo fica um pouco mais lento e exigente.");
+    if ("calor".equals(contexto.clima()) && modal.ehAtivo()) {
+      lista.add("No calor, ir a pé ou de bike fica um pouco mais lento.");
     }
     if (modal == Modal.PE && km > 5) {
-      lista.add("Distância longa a pé: compare com bike ou transporte público.");
+      lista.add("Trecho longo a pé — bike ou coletivo costumam ser mais confortáveis.");
     }
     if (modal == Modal.BICICLETA && Boolean.FALSE.equals(origem.ciclovia()) && Boolean.FALSE.equals(destino.ciclovia())) {
-      lista.add("Trecho com pouca ciclovia mapeada no entorno.");
+      lista.add("Pouca ciclovia mapeada perto da origem e do destino.");
     }
     if (modal == Modal.COLETIVO) {
-      lista.add("Ônibus convencional da RMR; pode combinar com metrô/VLT em parte do trajeto.");
+      lista.add("Ônibus da RMR; em parte do trajeto pode haver combinação com metrô/VLT.");
     }
     if (modal == Modal.BRT) {
-      lista.add("BRT: corredor exclusivo estimado — menos afetado pelo congestionamento de superfície.");
+      lista.add("BRT em corredor exclusivo — em geral menos preso no trânsito da superfície.");
     }
     if (modal == Modal.METRO) {
-      lista.add("Metrô/VLT elétrico (ODS 7.2): menor emissão por km-passageiro que ônibus a diesel.");
+      lista.add("Metrô/VLT elétrico: em geral emite menos CO₂ por pessoa que o ônibus a diesel.");
       if (Boolean.TRUE.equals(origem.metro()) && Boolean.TRUE.equals(destino.metro())) {
-        lista.add("Origem e destino têm estação próxima no mapa.");
+        lista.add("Há estação próxima na origem e no destino.");
       }
     }
     if (modal == Modal.APLICATIVO) {
-      lista.add("App de carro (estilo Uber/99): custo por km maior que carro próprio; emissão semelhante.");
+      lista.add("App de carro: costuma sair mais caro por km que o carro próprio.");
     }
     if (modal == Modal.ELETRICO) {
-      lista.add(
-          "Carro elétrico: CO₂ da rede elétrica (~50 g/km) e custo de energia. "
-              + "Assume carga em casa ou no destino — não modela parada em eletroposto no trajeto."
-      );
+      lista.add("Carro elétrico: considera energia da rede; não inclui parada em eletroposto no meio do caminho.");
     }
     if (modal == Modal.CARRO) {
-      lista.add("Carro a combustão: baseline do painel (CO₂ evitado em relação a este modal).");
+      lista.add("Usado como referência do painel: o CO₂ evitado compara as outras opções com o carro.");
     }
-    if (modal.ehTransitoPublico() && "simulacao".equals(fonte)) {
+    if ("google".equals(fonte)) {
+      lista.add("Distância e tempo vindos do Google Routes.");
+    }
+    if ("simulacao".equals(fonte) && modal.ehTransitoPublico()) {
       lista.add("Traçado estimado para este trecho de transporte público.");
     }
     return lista;
   }
 
-  private static String notaHorario(String horario) {
-    if ("tarde".equals(horario)) {
-      return "Horário da tarde: tempo de carro, app e ônibus/BRT aumentado pelo congestionamento estimado.";
+  /** Só menciona horário quando ele realmente mexe no modal. */
+  private static String notaHorarioParaModal(Modal modal, String horario) {
+    if ("tarde".equals(horario) && (modal.ehMotor() || modal == Modal.COLETIVO || modal == Modal.BRT)) {
+      return "À tarde o trânsito costuma piorar o tempo deste modo.";
     }
-    if ("noite".equals(horario)) {
-      return "Horário noturno: menor frequência no ônibus/BRT e ajuste leve no tempo dos demais modos.";
+    if ("noite".equals(horario) && (modal == Modal.COLETIVO || modal == Modal.BRT)) {
+      return "À noite a frequência do coletivo costuma cair — o tempo estimado sobe um pouco.";
     }
-    return "Horário da manhã: ajuste moderado de tráfego no carro, app e transporte de superfície.";
+    if ("manha".equals(horario) && modal.ehMotor()) {
+      return "De manhã o tempo de carro/app já inclui um pouco de trânsito.";
+    }
+    return null;
   }
 
   private static double curvaturaDoModal(Modal modal) {
