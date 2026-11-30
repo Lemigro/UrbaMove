@@ -46,7 +46,7 @@ export function CampoLugar({ rotulo, valor, aoEscolher, ativo = false, aoFocar }
           definirSugestoes(resposta.lugares)
           definirErroBusca(
             resposta.lugares.length === 0
-              ? 'Nenhum endereço no corredor Sé → Piedade para esse termo.'
+              ? 'Nenhum endereço no corredor Sé de Olinda → Piedade para esse termo.'
               : null,
           )
           definirAberto(true)
@@ -79,7 +79,7 @@ export function CampoLugar({ rotulo, valor, aoEscolher, ativo = false, aoFocar }
           id={id}
           type="search"
           autoComplete="off"
-          placeholder="Endereço no corredor Sé → Piedade"
+          placeholder="Endereço no corredor Sé de Olinda → Piedade"
           value={texto}
           onChange={(evento) => {
             definirTexto(evento.target.value)

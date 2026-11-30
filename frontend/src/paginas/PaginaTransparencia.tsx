@@ -60,7 +60,7 @@ export function PaginaTransparencia() {
       <p className="kicker">Metodologia</p>
       <h1>Como o UrbaMove calcula cada viagem</h1>
       <p className="lede">
-        Escopo acadêmico (APCA): corredor Catedral da Sé → Igreja da Piedade. O
+        Escopo acadêmico (APCA): corredor Sé de Olinda → Igreja da Piedade. O
         caminho mínimo usa Dijkstra no grafo do trecho (A* entra na análise de expansão de nós).
         Tempo, custo, CO₂ e risco entram no ranking multiobjetivo.
       </p>

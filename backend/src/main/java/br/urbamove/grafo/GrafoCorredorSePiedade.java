@@ -10,7 +10,7 @@ import br.urbamove.model.Lugar;
 import br.urbamove.service.Geografia;
 
 /**
- * Grafo acadêmico do corredor Catedral da Sé / Marco Zero → Igreja da Piedade.
+ * Grafo acadêmico do corredor Sé de Olinda → Marco Zero → Igreja da Piedade.
  * Duas espinhas (litorânea e interior) com cruzamentos permitem comparar caminhos.
  */
 public final class GrafoCorredorSePiedade {
@@ -19,10 +19,10 @@ public final class GrafoCorredorSePiedade {
   public static final String ID_PIEDADE = "piedade";
 
   /** viewbox Nominatim: minLon,minLat,maxLon,maxLat */
-  public static final String VIEWBOX = "-34.945,-8.195,-34.855,-8.045";
+  public static final String VIEWBOX = "-34.945,-8.195,-34.855,-8.000";
 
   /** sul, oeste, norte, leste — bbox do corredor */
-  public static final double[] BBOX = {-8.195, -34.945, -8.045, -34.855};
+  public static final double[] BBOX = {-8.195, -34.945, -8.000, -34.855};
 
   private static final double SNAP_MAX_KM = 1.2;
 
@@ -56,7 +56,7 @@ public final class GrafoCorredorSePiedade {
 
   public Lugar lugarSe() {
     NoGrafo n = nos.get(ID_SE);
-    return new Lugar(ID_SE, n.nome(), "Recife Antigo", "Recife", n.lat(), n.lng(), true, true);
+    return new Lugar(ID_SE, n.nome(), "Alto da Sé", "Olinda", n.lat(), n.lng(), false, true);
   }
 
   public Lugar lugarPiedade() {
@@ -88,7 +88,8 @@ public final class GrafoCorredorSePiedade {
 
   private void montar() {
     // Espinha litorânea (Av. Boa Viagem / orla)
-    addNo(ID_SE, "Catedral da Sé", -8.0630, -34.8711);
+    addNo(ID_SE, "Sé de Olinda", -8.0097, -34.8561);
+    addNo("marco_zero", "Marco Zero", -8.0630, -34.8711);
     addNo("cais", "Cais do Apolo", -8.0615, -34.8745);
     addNo("pina_n", "Pina (norte)", -8.0855, -34.8820);
     addNo("pina", "Pina", -8.0950, -34.8865);
@@ -105,7 +106,8 @@ public final class GrafoCorredorSePiedade {
     addNo("aguiar_s", "Domingos Ferreira (sul)", -8.1490, -34.9130);
 
     // Litorânea
-    ligar(ID_SE, "cais", true, false);
+    ligar(ID_SE, "marco_zero", false, false);
+    ligar("marco_zero", "cais", true, false);
     ligar("cais", "pina_n", true, false);
     ligar("pina_n", "pina", true, false);
     ligar("pina", "bv_n", true, false);
@@ -115,7 +117,7 @@ public final class GrafoCorredorSePiedade {
     ligar("candeias", ID_PIEDADE, true, false);
 
     // Acesso Sé → interior e cruzamentos orla ↔ interior
-    ligar(ID_SE, "derby", false, true);
+    ligar("marco_zero", "derby", false, true);
     ligar("cais", "derby", false, true);
     ligar("derby", "pina_n", false, false);
     ligar("derby", "aguiar_n", false, true);
