@@ -25,6 +25,9 @@ public class RiscoViarioService {
   private static final String RESUMO_OLINDA = "Olinda (RENAEST, 2025): 458 sinistros e 31 óbitos registrados. "
       + "Entre 2021 e 2025, 107 pessoas morreram em sinistros no município, e a via com mais registros é a Pan Nordestina "
       + "(340 sinistros, 19 óbitos). A classificação por bairro não está disponível para Olinda.";
+  private static final String RESUMO_JABOATAO = "Jaboatão dos Guararapes (RENAEST, 2025): 535 sinistros e 49 óbitos registrados. "
+      + "Entre 2021 e 2025, 219 pessoas morreram em sinistros no município, e a via com mais registros é a Avenida Bernardo Vieira de Melo "
+      + "(170 sinistros, 4 óbitos). A classificação por bairro não está disponível para Jaboatão dos Guararapes.";
 
   private final Map<String, JsonNode> bairros;
   private final String recorte;
@@ -46,8 +49,18 @@ public class RiscoViarioService {
   }
 
   public RiscoViario avaliar(Modal modal, Lugar origem, Lugar destino) {
+    List<String> municipios = new ArrayList<>();
+    List<String> resumos = new ArrayList<>();
     if (ehOlinda(origem) || ehOlinda(destino)) {
-      return new RiscoViario("municipal", false, RESUMO_OLINDA, List.of("Olinda"));
+      municipios.add("Olinda");
+      resumos.add(RESUMO_OLINDA);
+    }
+    if (ehJaboatao(origem) || ehJaboatao(destino)) {
+      municipios.add("Jaboatão dos Guararapes");
+      resumos.add(RESUMO_JABOATAO);
+    }
+    if (!municipios.isEmpty()) {
+      return new RiscoViario("municipal", false, String.join(" ", resumos), municipios);
     }
     JsonNode a = buscar(origem);
     JsonNode b = buscar(destino);
@@ -110,6 +123,10 @@ public class RiscoViarioService {
 
   private static boolean ehOlinda(Lugar lugar) {
     return lugar != null && "Olinda".equals(lugar.cidade());
+  }
+
+  private static boolean ehJaboatao(Lugar lugar) {
+    return lugar != null && "Jaboatão dos Guararapes".equals(lugar.cidade());
   }
 
   private String nome(JsonNode bairro) {
