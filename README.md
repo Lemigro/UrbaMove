@@ -1,6 +1,6 @@
 # UrbaMove
 
-Plataforma de mobilidade urbana sustentável alinhada à Agenda 2030 (ODS 11, 13 e 3, com apoio 7, 9 e 10). Escopo acadêmico (APCA): corredor **Sé de Olinda → Igreja da Piedade**, passando pelo Marco Zero (Recife), com Dijkstra/A* no grafo do trecho.
+Plataforma de mobilidade urbana sustentável alinhada à Agenda 2030 (ODS 11, 13 e 3, com apoio 7, 9 e 10). Escopo acadêmico (APCA): corredor **Sé de Olinda → Igreja da Piedade**, com Dijkstra/A* no grafo do trecho.
 
 **Produção:** [https://urba-move.vercel.app](https://urba-move.vercel.app)
 

@@ -22,6 +22,9 @@ import br.urbamove.model.RiscoViario;
 public class RiscoViarioService {
 
   private static final String RECURSO = "/mapas/risco-viario-bairros.json";
+  private static final String RESUMO_OLINDA = "Olinda (RENAEST, 2025): 458 sinistros e 31 óbitos registrados. "
+      + "Entre 2021 e 2025, 107 pessoas morreram em sinistros no município, e a via com mais registros é a Pan Nordestina "
+      + "(340 sinistros, 19 óbitos). A classificação por bairro não está disponível para Olinda.";
 
   private final Map<String, JsonNode> bairros;
   private final String recorte;
@@ -43,6 +46,9 @@ public class RiscoViarioService {
   }
 
   public RiscoViario avaliar(Modal modal, Lugar origem, Lugar destino) {
+    if (ehOlinda(origem) || ehOlinda(destino)) {
+      return new RiscoViario("municipal", false, RESUMO_OLINDA, List.of("Olinda"));
+    }
     JsonNode a = buscar(origem);
     JsonNode b = buscar(destino);
     boolean recife = ehRecife(origem) || ehRecife(destino) || a != null || b != null;
@@ -100,6 +106,10 @@ public class RiscoViarioService {
 
   private static boolean ehRecife(Lugar lugar) {
     return lugar != null && "Recife".equals(lugar.cidade());
+  }
+
+  private static boolean ehOlinda(Lugar lugar) {
+    return lugar != null && "Olinda".equals(lugar.cidade());
   }
 
   private String nome(JsonNode bairro) {

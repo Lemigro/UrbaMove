@@ -128,9 +128,9 @@ export function PaginaPlanejar() {
     <div className="page split">
       <section>
         <p className="kicker">Planejar viagem · APCA</p>
-        <h1>Compare os modos no corredor Sé de Olinda → Piedade</h1>
+        <h1>Compare os modos no corredor Alto da Sé (Olinda) → Piedade</h1>
         <p className="lede">
-          Escopo acadêmico: Sé de Olinda até a Igreja da Piedade. O trajeto sai de
+          Escopo acadêmico: Alto da Sé (Olinda) até a Igreja da Piedade. O trajeto sai de
           Dijkstra (e A* para métrica de expansão) sobre o grafo do corredor. Horário, clima e
           preferência ajustam o ranking multiobjetivo.
         </p>
@@ -152,7 +152,7 @@ export function PaginaPlanejar() {
           {corredor ? (
             <button type="button" className="btn quiet" onClick={aplicarTrechoAcademico}>
               <Route size={16} aria-hidden="true" />
-              Usar Sé de Olinda → Igreja da Piedade
+              Usar Alto da Sé (Olinda) → Igreja da Piedade
             </button>
           ) : null}
           <div className="plan-vars">
@@ -186,7 +186,7 @@ export function PaginaPlanejar() {
               >
                 <option value="sustentavel">Mais sustentável</option>
                 <option value="rapido">Mais rápido</option>
-                <option value="barato">Mais barato</option>
+                <option value="barato">Econômica</option>
               </select>
             </label>
           </div>
@@ -257,7 +257,7 @@ export function PaginaPlanejar() {
             ? 'Traçado pelo grafo do corredor (Dijkstra). As notas comparam expansão com A*.'
             : rotas.some((rota) => rota.fonte === 'google')
               ? 'Traçado e tempo calculados pela Routes API. O CO₂ segue os fatores do UrbaMove.'
-              : 'Use o atalho Sé de Olinda → Piedade ou clique no corredor da orla.'}
+              : 'Use o atalho Alto da Sé (Olinda) → Piedade ou clique no corredor da orla.'}
         </p>
       </aside>
     </div>

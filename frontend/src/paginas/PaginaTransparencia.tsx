@@ -15,7 +15,7 @@ const ORDEM_MODAIS: Modal[] = [
 const ROTULO_PREFERENCIA: Record<PreferenciaRota, string> = {
   sustentavel: 'Mais sustentável',
   rapido: 'Mais rápido',
-  barato: 'Mais barato',
+  barato: 'Econômica',
 }
 
 function formatarCusto(modal: Modal, fixo: number, porKm: number) {
@@ -60,7 +60,7 @@ export function PaginaTransparencia() {
       <p className="kicker">Metodologia</p>
       <h1>Como o UrbaMove calcula cada viagem</h1>
       <p className="lede">
-        Escopo acadêmico (APCA): corredor Sé de Olinda → Igreja da Piedade. O
+        Escopo acadêmico (APCA): corredor Alto da Sé (Olinda) → Igreja da Piedade. O
         caminho mínimo usa Dijkstra no grafo do trecho (A* entra na análise de expansão de nós).
         Tempo, custo, CO₂ e risco entram no ranking multiobjetivo.
       </p>

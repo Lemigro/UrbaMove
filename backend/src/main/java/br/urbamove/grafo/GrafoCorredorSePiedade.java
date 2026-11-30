@@ -10,7 +10,7 @@ import br.urbamove.model.Lugar;
 import br.urbamove.service.Geografia;
 
 /**
- * Grafo acadêmico do corredor Sé de Olinda → Marco Zero → Igreja da Piedade.
+ * Grafo acadêmico do corredor Sé de Olinda → Igreja da Piedade.
  * Duas espinhas (litorânea e interior) com cruzamentos permitem comparar caminhos.
  */
 public final class GrafoCorredorSePiedade {
@@ -88,7 +88,7 @@ public final class GrafoCorredorSePiedade {
 
   private void montar() {
     // Espinha litorânea (Av. Boa Viagem / orla)
-    addNo(ID_SE, "Sé de Olinda", -8.0097, -34.8561);
+    addNo(ID_SE, "Alto da Sé (Olinda)", -8.0097, -34.8561);
     addNo("marco_zero", "Marco Zero", -8.0630, -34.8711);
     addNo("cais", "Cais do Apolo", -8.0615, -34.8745);
     addNo("pina_n", "Pina (norte)", -8.0855, -34.8820);

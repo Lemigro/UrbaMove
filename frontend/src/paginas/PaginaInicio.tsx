@@ -7,7 +7,7 @@ const PASSOS = [
   {
     n: '01',
     titulo: 'Fixe o corredor',
-    texto: 'Sé de Olinda → Igreja da Piedade: o grafo acadêmico cobre esse trecho.',
+    texto: 'Alto da Sé (Olinda) → Igreja da Piedade: o grafo acadêmico cobre esse trecho.',
   },
   {
     n: '02',
