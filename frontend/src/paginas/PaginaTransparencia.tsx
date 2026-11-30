@@ -227,7 +227,7 @@ export function PaginaTransparencia() {
         <li>
           Risco viário: histórico de sinistros de trânsito em Recife, agregado por bairro. Trechos
           a pé ou de bicicleta com muitos registros envolvendo pedestre ou ciclista descem na
-          lista. Olinda e Jaboatão ainda não entram neste indicador.
+          lista. Olinda e Jaboatão entram com dados municipais de 2025 (RENAEST), sem separação por bairro.
         </li>
         <li>
           Carro elétrico: ~50 gCO₂e/km (rede elétrica BR, ordem de grandeza) e custo de energia
