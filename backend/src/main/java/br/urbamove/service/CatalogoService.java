@@ -135,6 +135,15 @@ public class CatalogoService {
     );
   }
 
+  /** Emissão do modal em relação ao carro a combustão (0 a 1). */
+  public static double co2Relativo(br.urbamove.model.Modal modal) {
+    return CO2_G_POR_KM.get(modal.getCodigo()) / CO2_G_POR_KM.get("carro");
+  }
+
+  public static double velocidadePadraoKmh(br.urbamove.model.Modal modal) {
+    return VELOCIDADE_KMH.get(modal.getCodigo());
+  }
+
   public double co2PorKm(String modal) {
     return CO2_G_POR_KM.getOrDefault(modal, 0.0);
   }

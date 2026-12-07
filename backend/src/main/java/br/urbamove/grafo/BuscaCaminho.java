@@ -12,6 +12,7 @@ import java.util.Set;
 import java.util.function.ToDoubleFunction;
 
 import br.urbamove.model.Modal;
+import br.urbamove.service.CatalogoService;
 import br.urbamove.service.Geografia;
 
 /**
@@ -112,8 +113,24 @@ public final class BuscaCaminho {
     );
   }
 
-  /** Peso da aresta: km ajustado pelo perfil do modal (litoral × ativo, interior × motor). */
+  public static final double LAMBDA_ODS9 = 0.25;
+  public static final double LAMBDA_ODS11 = 0.25;
+
+  /** Função de custo: km do perfil do modal, penalizado pelos indicadores ODS 9 e ODS 11. */
   public static double pesoAresta(GrafoCorredorSePiedade.Vizinho viz, Modal modal) {
+    return pesoPerfil(viz, modal)
+        * (1 + LAMBDA_ODS9 * deficitInfraestrutura(viz, modal) + LAMBDA_ODS11 * CatalogoService.co2Relativo(modal));
+  }
+
+  /** ODS 9: falta de ciclovia (modos ativos) ou de parada (coletivos) perto do trecho. */
+  private static double deficitInfraestrutura(GrafoCorredorSePiedade.Vizinho viz, Modal modal) {
+    if (modal.ehAtivo()) {
+      return viz.deficitCiclovia();
+    }
+    return modal.ehTransitoPublico() ? viz.deficitParada() : 0;
+  }
+
+  private static double pesoPerfil(GrafoCorredorSePiedade.Vizinho viz, Modal modal) {
     double base = viz.km();
     if (modal.ehAtivo() && viz.litoranea()) {
       return base * 0.88;
@@ -151,7 +168,7 @@ public final class BuscaCaminho {
     if (a == null || b == null) {
       return 0;
     }
-    // Admissível: distância em linha reta ≤ caminho real
+    // Admissível e consistente: todo peso de aresta é maior ou igual à linha reta (ver teste).
     return Geografia.distanciaHaversineKm(a.coordenada(), b.coordenada());
   }
 

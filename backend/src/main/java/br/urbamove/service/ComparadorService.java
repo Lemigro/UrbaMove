@@ -7,6 +7,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 import br.urbamove.config.UrbamoveProperties;
+import br.urbamove.grafo.BuscaMultimodal;
 import br.urbamove.model.CustoModal;
 import br.urbamove.model.Lugar;
 import br.urbamove.model.Modal;
@@ -118,7 +119,39 @@ public class ComparadorService {
     return 0;
   }
 
+  private RotaComparada rotaMultimodal(
+      Lugar origem,
+      Lugar destino,
+      Contexto contexto,
+      BuscaMultimodal.Resultado caminho
+  ) {
+    var grafo = corredor.grafo();
+    List<double[]> trajeto = new ArrayList<>();
+    String anterior = null;
+    for (BuscaMultimodal.Estado estado : caminho.estados()) {
+      if (!estado.no().equals(anterior)) {
+        trajeto.add(grafo.no(estado.no()).coordenada());
+        anterior = estado.no();
+      }
+    }
+    List<String> extras = List.of(String.format(
+        "A pé + ônibus: embarque em %s e desembarque em %s (%d embarque(s), com caminhada até a parada).",
+        grafo.no(caminho.embarques().getFirst()).nome(),
+        grafo.no(caminho.desembarques().getLast()).nome(),
+        caminho.embarques().size()
+    ));
+    int minutos = aplicarMultiplicadores(Modal.COLETIVO, (int) Math.round(caminho.minutos()), contexto);
+    return montarRota(
+        Modal.COLETIVO, origem, destino, caminho.km(), minutos, trajeto, "dijkstra", contexto, extras);
+  }
+
   private RotaComparada rotaDoModal(Modal modal, Lugar origem, Lugar destino, Contexto contexto) {
+    if (modal == Modal.COLETIVO) {
+      BuscaMultimodal.Resultado caminho = corredor.caminhoMultimodal(origem, destino);
+      if (caminho != null) {
+        return rotaMultimodal(origem, destino, contexto, caminho);
+      }
+    }
     CorredorService.ParBusca busca = corredor.caminhosComparados(modal, origem, destino);
     if (busca != null && busca.dijkstra().encontrado()) {
       return rotaDoGrafo(modal, origem, destino, contexto, busca);

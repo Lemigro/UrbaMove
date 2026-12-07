@@ -29,6 +29,7 @@ public final class GrafoCorredorSePiedade {
   private final Map<String, NoGrafo> nos = new LinkedHashMap<>();
   private final Map<String, List<Vizinho>> adjacencia = new LinkedHashMap<>();
   private int arestasNaoDirigidas;
+  private final Map<String, Double> metrosParada = new java.util.concurrent.ConcurrentHashMap<>();
 
   public GrafoCorredorSePiedade() {
     montar();
@@ -142,10 +143,25 @@ public final class GrafoCorredorSePiedade {
     double km = Geografia.arredondar1(
         Geografia.distanciaHaversineKm(na.coordenada(), nb.coordenada()) * 1.15
     );
-    adjacencia.get(a).add(new Vizinho(b, km, litoranea, interior));
-    adjacencia.get(b).add(new Vizinho(a, km, litoranea, interior));
+    double deficitCiclovia = (InfraestruturaUrbana.deficit(InfraestruturaUrbana.metrosAteCiclovia(na.coordenada()))
+        + InfraestruturaUrbana.deficit(InfraestruturaUrbana.metrosAteCiclovia(nb.coordenada()))) / 2;
+    double deficitParada = (InfraestruturaUrbana.deficit(metrosAteParada(a))
+        + InfraestruturaUrbana.deficit(metrosAteParada(b))) / 2;
+    adjacencia.get(a).add(new Vizinho(b, km, litoranea, interior, deficitCiclovia, deficitParada));
+    adjacencia.get(b).add(new Vizinho(a, km, litoranea, interior, deficitCiclovia, deficitParada));
     arestasNaoDirigidas++;
   }
 
-  public record Vizinho(String id, double km, boolean litoranea, boolean interior) {}
+  public double metrosAteParada(String id) {
+    return metrosParada.computeIfAbsent(id, chave -> InfraestruturaUrbana.metrosAteParada(nos.get(chave).coordenada()));
+  }
+
+  public record Vizinho(
+      String id,
+      double km,
+      boolean litoranea,
+      boolean interior,
+      double deficitCiclovia,
+      double deficitParada
+  ) {}
 }

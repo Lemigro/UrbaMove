@@ -6,6 +6,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 import br.urbamove.grafo.BuscaCaminho;
+import br.urbamove.grafo.BuscaMultimodal;
 import br.urbamove.grafo.GrafoCorredorSePiedade;
 import br.urbamove.grafo.NoGrafo;
 import br.urbamove.grafo.ResultadoBusca;
@@ -64,6 +65,17 @@ public class CorredorService {
     ResultadoBusca dijkstra = BuscaCaminho.dijkstra(grafo, de.id(), para.id(), modal);
     ResultadoBusca astar = BuscaCaminho.aEstrela(grafo, de.id(), para.id(), modal);
     return new ParBusca(dijkstra, astar, de, para);
+  }
+
+  /** A pé + ônibus com baldeações; null se origem e destino não encaixam em vértices distintos. */
+  public BuscaMultimodal.Resultado caminhoMultimodal(Lugar origem, Lugar destino) {
+    NoGrafo de = snap(origem);
+    NoGrafo para = snap(destino);
+    if (de == null || para == null || de.id().equals(para.id())) {
+      return null;
+    }
+    BuscaMultimodal.Resultado resultado = BuscaMultimodal.dijkstra(grafo, de.id(), para.id());
+    return resultado.encontrado() ? resultado : null;
   }
 
   public record ParBusca(

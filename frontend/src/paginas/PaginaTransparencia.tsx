@@ -225,6 +225,11 @@ export function PaginaTransparencia() {
           simulada se o ponto não encaixar no grafo.
         </li>
         <li>
+          Custo de cada trecho do grafo: distância do modal × (1 + 0,25 × ODS 9 + 0,25 × ODS 11).
+          ODS 9 mede a falta de ciclovia ou de parada por perto; ODS 11, a emissão de CO₂ em relação
+          ao carro. Na opção Ônibus, andar e embarcar são camadas do grafo ligadas por baldeações.
+        </li>
+        <li>
           Risco viário: histórico de sinistros de trânsito em Recife, agregado por bairro. Trechos
           a pé ou de bicicleta com muitos registros envolvendo pedestre ou ciclista descem na
           lista. Olinda e Jaboatão entram com dados municipais de 2025 (RENAEST), sem separação por bairro.
