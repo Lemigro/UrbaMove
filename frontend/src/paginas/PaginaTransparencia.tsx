@@ -227,7 +227,8 @@ export function PaginaTransparencia() {
         <li>
           Custo de cada trecho do grafo: distância do modal × (1 + 0,25 × ODS 9 + 0,25 × ODS 11).
           ODS 9 mede a falta de ciclovia ou de parada por perto; ODS 11, a emissão de CO₂ em relação
-          ao carro. Na opção Ônibus, andar e embarcar são camadas do grafo ligadas por baldeações.
+          ao carro. Nas opções Ônibus e Metrô, andar e embarcar são camadas do grafo ligadas por
+          baldeações; no Metrô, a troca entre trem e ônibus só acontece nos Terminais Integrados.
         </li>
         <li>
           Risco viário: histórico de sinistros de trânsito em Recife, agregado por bairro. Trechos

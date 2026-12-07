@@ -7,10 +7,14 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Deque;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
@@ -68,11 +72,14 @@ class ExperimentoBuscaCaminhoTest {
         BuscaCaminho.aEstrela(grafo, "se", destino.id(), Modal.CARRO);
         BuscaMultimodal.dijkstra(grafo, "se", destino.id());
         BuscaMultimodal.aEstrela(grafo, "se", destino.id());
+        BuscaMultimodal.dijkstraIntegrado(grafo, "se", destino.id());
+        BuscaMultimodal.aEstrelaIntegrado(grafo, "se", destino.id());
       }
     }
 
     Resumo porModal = new Resumo();
     Resumo multimodal = new Resumo();
+    Resumo integrado = new Resumo();
     for (NoGrafo origem : grafo.nos()) {
       for (NoGrafo destino : grafo.nos()) {
         if (origem.id().equals(destino.id())) {
@@ -96,12 +103,56 @@ class ExperimentoBuscaCaminhoTest {
         double msA = medianaMs(() -> BuscaMultimodal.aEstrela(grafo, o, d));
         multimodal.somar(md.estadosExpandidos(), ma.estadosExpandidos(), msD, msA);
         registrar("multimodal", o, d, "pe+coletivo", msD, msA, md.estadosExpandidos(), ma.estadosExpandidos());
+
+        BuscaMultimodal.Resultado id = BuscaMultimodal.dijkstraIntegrado(grafo, o, d);
+        BuscaMultimodal.Resultado ia = BuscaMultimodal.aEstrelaIntegrado(grafo, o, d);
+        assertEquals(id.custo(), ia.custo(), 1e-9, "integrado " + o + "->" + d);
+        assertTrue(id.estados().stream().anyMatch(e -> e.camada() == BuscaMultimodal.Camada.METRO));
+        double msID = medianaMs(() -> BuscaMultimodal.dijkstraIntegrado(grafo, o, d));
+        double msIA = medianaMs(() -> BuscaMultimodal.aEstrelaIntegrado(grafo, o, d));
+        integrado.somar(id.estadosExpandidos(), ia.estadosExpandidos(), msID, msIA);
+        registrar("integrado", o, d, "pe+onibus+metro", msID, msIA, id.estadosExpandidos(), ia.estadosExpandidos());
       }
     }
     Files.createDirectories(Path.of("target"));
     Files.write(Path.of("target", "experimento.csv"), linhas, StandardCharsets.UTF_8);
     System.out.println(porModal.texto("modal_unico"));
     System.out.println(multimodal.texto("multimodal"));
+    System.out.println(integrado.texto("integrado"));
+  }
+
+  @Test
+  void redeIntegradaTemHeuristicaConsistenteETrocaSoEmTerminal() {
+    RedeMetro metro = grafo.redeMetro();
+    Set<BuscaMultimodal.Estado> estados = new HashSet<>();
+    Deque<BuscaMultimodal.Estado> fila = new ArrayDeque<>();
+    for (NoGrafo no : grafo.nos()) {
+      fila.add(new BuscaMultimodal.Estado(no.id(), BuscaMultimodal.Camada.A_PE_ANTES));
+    }
+    estados.addAll(fila);
+    int arcos = 0;
+    while (!fila.isEmpty()) {
+      BuscaMultimodal.Estado estado = fila.poll();
+      for (BuscaMultimodal.Arco arco : BuscaMultimodal.arcosIntegrados(grafo, estado)) {
+        arcos++;
+        BuscaMultimodal.Estado para = arco.para();
+        for (NoGrafo destino : grafo.nos()) {
+          double hDe = BuscaMultimodal.estimativa(grafo, estado.no(), destino.id(), Modal.METRO);
+          double hPara = BuscaMultimodal.estimativa(grafo, para.no(), destino.id(), Modal.METRO);
+          assertTrue(hDe <= arco.custo() + hPara + 1e-9, "inconsistente: " + estado + " -> " + para);
+        }
+        boolean metroOnibus = (estado.camada() == BuscaMultimodal.Camada.METRO
+            && para.camada() == BuscaMultimodal.Camada.ONIBUS_DEPOIS)
+            || (estado.camada() == BuscaMultimodal.Camada.ONIBUS && para.camada() == BuscaMultimodal.Camada.METRO);
+        if (metroOnibus) {
+          assertTrue(metro.ehTerminal(estado.no()), "troca fora de terminal: " + estado);
+        }
+        if (estados.add(para)) {
+          fila.add(para);
+        }
+      }
+    }
+    System.out.println("RESUMO rede_integrada estados=" + estados.size() + " arcos=" + arcos);
   }
 
   @Test

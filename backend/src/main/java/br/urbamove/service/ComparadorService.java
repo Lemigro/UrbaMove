@@ -145,11 +145,54 @@ public class ComparadorService {
         Modal.COLETIVO, origem, destino, caminho.km(), minutos, trajeto, "dijkstra", contexto, extras);
   }
 
+  private RotaComparada rotaIntegrada(
+      Lugar origem,
+      Lugar destino,
+      Contexto contexto,
+      BuscaMultimodal.Resultado caminho
+  ) {
+    var grafo = corredor.grafo();
+    var estados = caminho.estados();
+    List<double[]> trajeto = new ArrayList<>();
+    List<String> trechos = new ArrayList<>();
+    String anterior = null;
+    int inicio = 0;
+    for (int i = 0; i < estados.size(); i++) {
+      String no = estados.get(i).no();
+      if (!no.equals(anterior)) {
+        trajeto.add(BuscaMultimodal.no(grafo, no).coordenada());
+        anterior = no;
+      }
+      boolean fimDoTrecho = i + 1 == estados.size() || estados.get(i + 1).camada() != estados.get(i).camada();
+      if (fimDoTrecho) {
+        String de = estados.get(inicio).no();
+        if (!de.equals(no)) {
+          String meio = switch (estados.get(i).camada()) {
+            case METRO -> "metrô";
+            case ONIBUS, ONIBUS_DEPOIS -> "ônibus";
+            default -> "a pé";
+          };
+          trechos.add(meio + " até " + BuscaMultimodal.no(grafo, no).nome());
+        }
+        inicio = i + 1;
+      }
+    }
+    int minutos = aplicarMultiplicadores(Modal.METRO, (int) Math.round(caminho.minutos()), contexto);
+    return montarRota(Modal.METRO, origem, destino, caminho.km(), minutos, trajeto, "dijkstra", contexto,
+        List.of("Integração: " + String.join(" → ", trechos) + "."));
+  }
+
   private RotaComparada rotaDoModal(Modal modal, Lugar origem, Lugar destino, Contexto contexto) {
     if (modal == Modal.COLETIVO) {
       BuscaMultimodal.Resultado caminho = corredor.caminhoMultimodal(origem, destino);
       if (caminho != null) {
         return rotaMultimodal(origem, destino, contexto, caminho);
+      }
+    }
+    if (modal == Modal.METRO) {
+      BuscaMultimodal.Resultado caminho = corredor.caminhoIntegrado(origem, destino);
+      if (caminho != null) {
+        return rotaIntegrada(origem, destino, contexto, caminho);
       }
     }
     CorredorService.ParBusca busca = corredor.caminhosComparados(modal, origem, destino);

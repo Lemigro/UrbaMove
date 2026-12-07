@@ -78,6 +78,17 @@ public class CorredorService {
     return resultado.encontrado() ? resultado : null;
   }
 
+  /** Metrô com integração (SEI): a pé ou ônibus até a estação, metrô e saída; null fora do corredor. */
+  public BuscaMultimodal.Resultado caminhoIntegrado(Lugar origem, Lugar destino) {
+    NoGrafo de = snap(origem);
+    NoGrafo para = snap(destino);
+    if (de == null || para == null || de.id().equals(para.id())) {
+      return null;
+    }
+    BuscaMultimodal.Resultado resultado = BuscaMultimodal.dijkstraIntegrado(grafo, de.id(), para.id());
+    return resultado.encontrado() ? resultado : null;
+  }
+
   public record ParBusca(
       ResultadoBusca dijkstra,
       ResultadoBusca astar,

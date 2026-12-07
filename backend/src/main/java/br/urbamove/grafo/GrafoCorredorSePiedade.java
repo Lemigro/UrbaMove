@@ -152,6 +152,15 @@ public final class GrafoCorredorSePiedade {
     arestasNaoDirigidas++;
   }
 
+  private RedeMetro redeMetro;
+
+  synchronized RedeMetro redeMetro() {
+    if (redeMetro == null) {
+      redeMetro = new RedeMetro(this);
+    }
+    return redeMetro;
+  }
+
   public double metrosAteParada(String id) {
     return metrosParada.computeIfAbsent(id, chave -> InfraestruturaUrbana.metrosAteParada(nos.get(chave).coordenada()));
   }
