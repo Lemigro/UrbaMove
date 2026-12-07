@@ -309,7 +309,7 @@ public class ComparadorService {
     int espera = switch (modal) {
       case COLETIVO -> 8;
       case BRT -> 6;
-      case METRO -> 5;
+      case METRO -> 15;
       case CARRO, APLICATIVO, ELETRICO -> 4;
       default -> 0;
     };

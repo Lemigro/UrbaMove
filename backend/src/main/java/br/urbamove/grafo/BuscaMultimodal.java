@@ -23,7 +23,7 @@ import br.urbamove.service.Geografia;
 public final class BuscaMultimodal {
 
   public static final double ESPERA_ONIBUS_MIN = 8;
-  public static final double ESPERA_METRO_MIN = 5;
+  public static final double ESPERA_METRO_MIN = 15;
 
   public enum Camada {
     A_PE_ANTES,
