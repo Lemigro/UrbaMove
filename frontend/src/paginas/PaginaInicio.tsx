@@ -37,7 +37,7 @@ export function PaginaInicio() {
         </h1>
         <p className="lede">
           O UrbaMove compara a pé, bicicleta, ônibus, BRT, metrô, app, carro elétrico e carro no
-          corredor Sé → Igreja da Piedade, com caminho mínimo via Dijkstra/A* no grafo do trecho.
+          corredor Alto da Sé (Olinda) → Igreja da Piedade, com caminho mínimo via Dijkstra/A* no grafo do trecho.
           A preferência aplica pesos em tempo, custo, CO₂ e risco e mostra o efeito de cada viagem
           nas metas 11, 13 e 3 da Agenda 2030.
         </p>

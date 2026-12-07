@@ -42,7 +42,7 @@ public class RotasController {
     if (!corredor.noCorredor(origem) || !corredor.noCorredor(destino)) {
       throw new ApiException(
           HttpStatus.BAD_REQUEST,
-          "O escopo acadêmico cobre o corredor Sé → Igreja da Piedade. "
+          "O escopo acadêmico cobre o corredor Alto da Sé (Olinda) → Igreja da Piedade. "
               + "Escolha pontos nesse trecho (use os atalhos ou clique próximo à orla)."
       );
     }

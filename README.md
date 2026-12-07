@@ -1,6 +1,6 @@
 # UrbaMove
 
-Plataforma de mobilidade urbana sustentável alinhada à Agenda 2030 (ODS 11, 13 e 3, com apoio 7, 9 e 10). Escopo acadêmico (APCA): corredor **Sé de Olinda → Igreja da Piedade**, com Dijkstra/A* no grafo do trecho.
+Plataforma de mobilidade urbana sustentável alinhada à Agenda 2030 (ODS 11, 13 e 3, com apoio 7, 9 e 10). Escopo acadêmico (APCA): corredor **Alto da Sé (Olinda) → Igreja da Piedade**, com Dijkstra/A* no grafo do trecho, baldeações a pé/ônibus e integração metrô-ônibus nos Terminais Integrados.
 
 **Produção:** [https://urba-move.vercel.app](https://urba-move.vercel.app)
 
@@ -181,7 +181,7 @@ Assets em `frontend/public/`:
 
 ## Metodologia (resumo)
 
-- **Escopo APCA:** corredor **Sé de Olinda → Igreja da Piedade** (grafo próprio com 14 vértices e 21 arestas + Dijkstra; A* para métrica de expansão)
+- **Escopo APCA:** corredor **Alto da Sé (Olinda) → Igreja da Piedade** (grafo próprio com 14 vértices e 21 arestas + Dijkstra; A* para métrica de expansão; custo com indicadores dos ODS 9 e 11; grafos em camadas para as baldeações; experimento em `backend/target/experimento.csv` ao rodar os testes)
 - **CO₂ (g)** = km × fator do modal (catálogo: pe/bike/ônibus/BRT/metrô/app/elétrico/carro)
 - **Carro elétrico:** ~50 g/km (rede BR) e ~R$ 0,15/km de energia; assume carga em casa/destino
 - **Tempo (min)** = tempo base × fator de horário × fator de clima
@@ -196,7 +196,7 @@ Assets em `frontend/public/`:
 
 ## Documentação adicional
 
-- `backend/docs/UrbaMove-Documentacao.pdf` — documento de entrega (escopo APCA + implementação)
+- Documentação do desenvolvimento e guia de acesso: entregues em PDF, anexos ao artigo
 - `backend/docs/EscopodoProjetoAPCA_2026_2.pdf` — modelo de escopo do professor
 - `backend/docs/gerar-documentacao.py` — script para regerar o PDF
 - `backend/supabase/schema.sql` — DDL das tabelas `perfil` e `viagens`

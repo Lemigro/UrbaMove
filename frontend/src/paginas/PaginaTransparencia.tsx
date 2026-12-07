@@ -217,7 +217,7 @@ export function PaginaTransparencia() {
           gasolina na faixa de 170 g/km; ônibus com ocupação média na faixa de 89 g/km).
         </li>
         <li>
-          Grafo acadêmico do corredor Sé → Igreja da Piedade: Dijkstra para o caminho; A* com
+          Grafo acadêmico do corredor Alto da Sé (Olinda) → Igreja da Piedade: Dijkstra para o caminho; A* com
           heurística Haversine para comparar nós visitados (APCA).
         </li>
         <li>

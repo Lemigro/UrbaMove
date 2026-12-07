@@ -31,7 +31,7 @@ public class CorredorService {
     }
     return new Corredor(
         "se-piedade",
-        "Sé → Igreja da Piedade",
+        "Alto da Sé (Olinda) → Igreja da Piedade",
         "Corredor acadêmico para análise de Dijkstra/A* (APCA). "
             + "O grafo tem espinha litorânea e interior com cruzamentos.",
         grafo.lugarSe(),

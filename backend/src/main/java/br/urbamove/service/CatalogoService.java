@@ -19,7 +19,7 @@ import br.urbamove.model.PesosCriterio;
 public class CatalogoService {
 
   public static final Cidade CIDADE = new Cidade(
-      "Corredor Sé → Igreja da Piedade",
+      "Corredor Alto da Sé (Olinda) → Igreja da Piedade",
       new double[] {-8.120, -34.895},
       12,
       new double[] {-8.0728, -34.8954},
